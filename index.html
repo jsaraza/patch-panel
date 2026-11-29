@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Explore Jaime Saraza’s hands-on cybersecurity home lab, project notes and blue-team roadmap.">
+  <title>Patch Panel — Jaime Saraza’s home lab</title>
+  <link rel="icon" href="assets/patch.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="cutaway.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="workbench.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="#top" aria-label="Patch Panel home"><img src="assets/patch.svg" alt="" width="34" height="34">PATCH PANEL</a>
+    <nav aria-label="Main navigation" id="main-nav">
+      <a href="#lab-map">Lab map</a><a href="#projects">Projects</a><a href="#roadmap">Roadmap</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <a id="header-github" class="github" aria-label="GitHub"></a>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="10" cy="10" r="7.2"/><path fill="currentColor" stroke="none" d="M10 2.8a7.2 7.2 0 0 1 0 14.4z"/>
+      </svg>
+      <span>Dark mode</span>
+    </button>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="main-nav">Menu</button>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div id="home">
+      <section id="top" class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="byline"><span class="orange-rule"></span><span id="byline-name"></span></div>
+          <h1 id="hero-title">Inside my<br>home lab<span>.</span></h1>
+          <p id="pitch"></p>
+          <div class="hero-actions"><a class="button primary" href="#lab-map"><span aria-hidden="true" class="tiny-map"></span>Explore the lab</a><span id="resume"></span></div>
+        </div>
+        <figure class="bench" id="workbench">
+          <div class="bench-display">
+            <img src="assets/workbench.webp" width="1100" height="733" fetchpriority="high" alt="Concept illustration of a vintage computer, keyboard and patch boxes connected by orange cables.">
+            <svg class="crt-display" id="crt-display" viewBox="0 0 640 427" aria-hidden="true" hidden>
+              <defs>
+                <clipPath id="crt-glass"><path d="M172 61 Q223 55 319 71 Q328 72 328 84 L325 185 Q325 197 315 198 Q233 202 171 185 Q162 183 162 172 Q159 111 166 71 Q167 64 172 61Z"/></clipPath>
+                <pattern id="crt-etch" patternUnits="userSpaceOnUse" width="3" height="3"><path d="M0 2.5h3" stroke="#10150e" stroke-width=".6"/></pattern>
+              </defs>
+              <g clip-path="url(#crt-glass)">
+                <rect x="158" y="54" width="176" height="151" fill="#23251c"/>
+                <g transform="matrix(.98 .067 -.031 .94 170 63)" fill="#ffad54" id="crt-picture"></g>
+                <rect x="158" y="54" width="176" height="151" fill="url(#crt-etch)" opacity=".33"/>
+                <path class="crt-sweep" d="m157 54 177 12" fill="none" stroke="#ffce92" stroke-width="1.6"/>
+              </g>
+            </svg>
+          </div>
+          <figcaption class="bench-controls" id="bench-controls" hidden>
+            <button type="button" id="crt-tune" aria-controls="crt-picture crt-link"><span aria-hidden="true" class="crt-knob"></span>Tune CRT</button>
+            <a id="crt-link" href="#lab-map"></a>
+            <span id="crt-status" class="sr" role="status"></span>
+          </figcaption>
+        </figure>
+      </section>
+      <div class="facts-band"><div class="wrap facts" id="facts" aria-label="Lab facts"></div></div>
+      <section class="wrap explorer section" id="lab-map" aria-labelledby="map-heading">
+        <div class="section-head"><div><p class="kicker"><i></i>Lab architecture</p><h2 id="map-heading">Network explorer</h2></div>
+          <div class="segmented" role="group" aria-label="Architecture view"><button id="built" aria-pressed="true">Built so far</button><button id="planned" aria-pressed="false">Planned architecture</button></div>
+        </div>
+        <div class="map-shell" id="map-shell"><div class="drawing">
+          <div class="draw-heading"><strong id="map-label"></strong><span class="map-key">Select a machine</span></div>
+          <div class="graph" id="graph"></div>
+          <div id="trace-controls"></div>
+        </div><aside class="inspector" id="inspector" aria-label="Machine notes"></aside></div>
+        <div class="map-foot"><span class="legend" id="legend"></span><a href="#project/soc">Mini-SOC project notes</a></div>
+      </section>
+      <section class="journey" id="signal-path" aria-labelledby="journey-title" hidden>
+        <div class="wrap journey-panel">
+          <div class="drawing-bay">
+            <div class="engraving"><span>Virtual lab cutaway</span><span id="journey-port"></span></div>
+            <canvas id="cutaway-drawing" width="620" height="430" aria-hidden="true"></canvas>
+            <p class="model-key" id="model-caption"></p>
+          </div>
+          <div class="journey-notes">
+            <p class="kicker"><i></i>Mini-SOC · planned route</p>
+            <h2 id="journey-title">Follow a Windows log<span>.</span></h2>
+            <p class="journey-instruction"><span class="scroll-hint">Scroll or </span><span class="choose-hint">select a stop</span> to trace its path.</p>
+            <div class="journey-stops" role="group" aria-label="Stops along the planned route" id="journey-stops"></div>
+            <p id="journey-mobile-note"></p>
+            <a href="#project/soc" class="text-link">Read Mini-SOC notes</a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section" id="projects" aria-labelledby="projects-heading">
+        <div class="section-head"><div><p class="kicker"><i></i>Field notes</p><h2 id="projects-heading">Project index</h2></div>
+          <label class="select-label">Status <select id="status-filter"><option>All statuses</option><option>Done</option><option>In progress</option><option>Planned</option></select></label>
+        </div>
+        <div id="active-skill"></div>
+        <fieldset class="shelf-picker" id="shelf-picker"><legend class="sr">Project shelf</legend></fieldset>
+        <div class="project-list" id="project-list" role="group" aria-label="Projects"></div>
+      </section>
+      <section class="road-band"><div class="wrap section road-layout" id="roadmap">
+        <div><p class="kicker light"><i></i>Change log</p><h2>Roadmap</h2>
+          <div class="slip-printer" id="slip-printer" hidden>
+            <div class="printer-slot" aria-hidden="true"></div>
+            <a class="change-slip" href="#project/soc">
+              <span class="slip-kind">Change request</span>
+              <strong id="slip-title"></strong><span id="slip-state"></span>
+              <span class="slip-link">Read phase notes</span>
+            </a>
+          </div>
+        </div>
+        <ol class="road-list" id="road-list"></ol>
+      </div></section>
+      <section class="wrap section about-layout" id="about">
+        <div><p class="kicker"><i></i>About</p><h2 id="about-title"></h2><div id="portrait"></div></div>
+        <div class="about-copy" id="about-copy"></div>
+      </section>
+      <section class="wrap section skill-section" aria-labelledby="skills-heading">
+        <div class="section-head"><div><p class="kicker"><i></i>Project cross-reference</p><h2 id="skills-heading">Skills index</h2></div></div>
+        <div class="skill-list" id="skill-list"></div>
+      </section>
+    </div>
+    <article hidden class="case wrap" id="case"></article>
+  </main>
+  <footer id="contact"><div class="wrap contact">
+    <div><p class="kicker"><i></i>Contact</p><h2>Get in touch<span>.</span></h2></div>
+    <div id="contact-links"></div>
+  </div><div class="wrap imprint"><span>Patch Panel · Jaime Saraza</span><a href="#top">Back to top</a></div></footer>
+  <div id="announcement" class="sr" role="status"></div>
+  <template id="case-card-template">
+    <div class="case-reader" aria-hidden="true" inert>
+      <div class="case-card">
+        <div class="card-stock">
+          <div class="card-printhead"><span>Patch Panel</span><span class="card-status"></span></div>
+          <div class="card-letterpress"><strong class="card-code"></strong><span class="card-title"></span></div>
+          <div class="card-tape">
+            <div class="card-tape-caption"><span>Field notes</span><span>Title / UTF-8</span></div>
+            <svg class="card-punches" preserveAspectRatio="none" aria-hidden="true">
+              <path class="card-bit-guides"></path><path class="card-bits"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+  <noscript><p class="wrap">Enable JavaScript for the interactive project index, <a href="data.js">read the full lab record</a> or explore the labs directly on <a href="https://github.com/jsaraza">Jaime’s GitHub</a>.</p></noscript>
+</body>
+</html>

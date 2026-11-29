@@ -1,0 +1,226 @@
+// Edit portfolio content here. Valid status values are Done, In progress and Planned.
+const LAB = {
+  profile: {
+    name: "Jaime Saraza", nickname: "Jamie",
+    pitch: "I built a help desk lab. Now I’m turning it into a security operations centre.",
+    github: "https://github.com/jsaraza", resume: "", linkedIn: "", email: "", photo: "",
+    about: [
+      "I’m Jaime (Jamie) Saraza, a Computing Science BSc student at Simon Fraser University, close to graduating and currently working in commission sales and part-time café work.",
+      "I’m moving from IT help desk work toward a Tier 1 SOC role, with a longer-term interest in GRC and managed IT services.",
+      "In October 2026, I placed in the Top 50 at my first CTF, the virtual SANS Cyber Quest blue-team competition, and was invited to its awards reception, with digital forensics and incident response my favourite part of the competition.",
+      "I’m studying for CompTIA Security+, targeting early 2027."
+    ]
+  },
+  facts: [
+    ["1", "AD domain", "network"],
+    ["10", "Documented tickets", "file"],
+    ["Top 50", "SANS Cyber Quest CTF", "flag"]
+  ],
+  shelves: [
+    {id:"core", label:"Core lab"},
+    {id:"cloud", label:"Cloud"},
+    {id:"hardware", label:"Hardware"}
+  ],
+  projects: [
+    {
+      id: "ad", code: "P01", title: "Active Directory Help Desk Lab", status: "Done",
+      shelf: "core", indexTitle: "Active Directory lab",
+      repo: "https://github.com/jsaraza/ad-help-desk-labs",
+      summary: "I built a small company network inside my laptop and worked through the everyday tickets a help desk handles.",
+      sections: [
+        ["Inside the laptop", [
+          "Two VirtualBox VMs share an isolated internal network, adlab-net. AD-DC01 runs Windows Server 2022 at 192.168.10.10 and controls the adlab.local domain. AD-CL01 is a Windows 10 Pro client at 192.168.10.20. Both have static IPs."]],
+        ["Why the client couldn’t join", [
+          "Default NAT had given both machines 10.0.2.15 in separate networks. I moved them onto the same internal network and fixed an APIPA addressing issue.",
+          "The client still couldn’t join the domain. Its DNS address was 198.168.10.10. Correcting the first octet to point at 192.168.10.10 fixed the domain join."]],
+        ["Accounts and everyday support", [
+          "I built Departments with IT, HR and Sales OUs, plus Workstations and Disabled Users. I created six users and three security groups.",
+          "My 10 documented tickets cover password resets, lockouts, suspension and reinstatement, termination, a department transfer, onboarding and a verification sweep."]],
+        ["File access and policy", [
+          "I restricted SalesShare with SMB share and NTFS permissions and diagnosed System error 53 versus error 5.",
+          "I scoped a Group Policy drive mapping to the Sales OU and used gpresult to diagnose a malformed UNC path. The repository includes the README, ticket log, architecture diagram and skills checklist."]]
+      ],
+      skills: ["Active Directory","DNS","DHCP concepts","Group Policy","NTFS permissions","SMB","VirtualBox","Ticket documentation","Troubleshooting"]
+    },
+    {
+      id: "tickets", code: "P02", title: "IT Support Ticket Portfolio", status: "In progress", note: "Partly complete · paused",
+      shelf: "core", indexTitle: "Support tickets", indexNote: "Paused",
+      repo: "https://github.com/jsaraza/it-support-ticket-portfolio",
+      summary: "I’m taking the help desk lab further with the processes an IT team uses for service levels, escalation and change control.",
+      sections: [["Scope and pause", [
+        "I paused this project partway to start the security projects sooner.",
+        "The planned lab upgrades include an asset register, a change request template, a DHCP scope, Windows Server Backup, AD PowerShell work and a Microsoft 365 / Entra trial tenant.",
+        "I plan to define P1–P4 service levels, an escalation matrix and two triage decision trees. The scope is 12 tickets, most reproduced in the lab or M365 and the rest clearly labelled as scenarios."]]],
+      skills: ["ITSM","SLAs","Escalation","Change management","Microsoft 365 / Entra ID","PowerShell"]
+    },
+    {
+      id: "soc", code: "P03a", title: "Mini-SOC Home Lab", status: "In progress", note: "Main current project",
+      shelf: "core", indexTitle: "Mini-SOC home lab", indexFirst: true,
+      repo: "https://github.com/jsaraza/mini-soc-home-lab",
+      summary: "I’m turning my Active Directory lab into a small security operations centre. I’m building the gateway first. I will then collect logs, write detections, measure them on public data and investigate a simulated incident on my own machines.",
+      sections: [],
+      skills: ["Splunk / SPL","SIEM","Sysmon","Windows event logs","pfSense","Firewall rules","EDR / LimaCharlie","MITRE ATT&CK","Detection engineering","Incident response","PowerShell","Ubuntu Server / ufw","Change management"]
+    },
+    {
+      id: "grc", code: "P03b", title: "GRC iteration", status: "Planned",
+      shelf: "core", indexTitle: "GRC review",
+      summary: "I will use the same lab to show which controls are in place, where the gaps are and how I handle risk.",
+      sections: [["Planned governance work", [
+        "Build a CIS Controls v8 IG1 matrix with evidence and gaps. Create a risk register with a likelihood × impact heat map.",
+        "Carry out a quarterly access review, with the goal of remediating one real finding through change control.",
+        "Compare the lab with the Microsoft Security Baseline for Windows Server 2022 and measure before and after hardening using Policy Analyzer.",
+        "Map controls to OSFI Guideline B-13. Check assets against the CISA Known Exploited Vulnerabilities catalog and vendor security advisories.",
+        "Write one-page policies for passwords, patching, logging and incident response, plus a two-page summary report."]]],
+      skills: ["CIS Controls","Risk management","Change management","Group Policy","Access review","OSFI B-13"]
+    },
+    {
+      id: "lambda", code: "P04", title: "Python Alerting with AWS Lambda", status: "Planned",
+      shelf: "cloud", indexTitle: "Lambda alerting",
+      summary: "I will add context to security alerts and send them where an analyst will see them.",
+      sections: [["Planned scope", ["I will run Python alerting in AWS Lambda and use an LLM to summarise what happened and suggest next steps."]]],
+      skills: ["Python","AWS Lambda","Serverless","Alert enrichment","Automation"]
+    },
+    {
+      id: "cloudtrail", code: "P05", title: "AWS CloudTrail IAM Detections", status: "Planned",
+      shelf: "cloud", indexTitle: "CloudTrail detections",
+      summary: "I will look for suspicious identity activity in a cloud account, including new access keys and changes in permissions.",
+      sections: [["Planned scope", ["I will build detections on AWS CloudTrail logs focused on identity and access management (IAM) activity."]]],
+      skills: ["AWS","CloudTrail","IAM","Cloud detection"]
+    },
+    {
+      id: "hardware", code: "HW", title: "Arduino & ESP32 security projects", status: "Planned",
+      shelf: "hardware", indexTitle: "Arduino & ESP32",
+      summary: "I will connect small electronics to my SIEM so I can investigate events from the physical world.",
+      sections: [
+        ["BadUSB detection · planned simulation", ["On my own lab client only, I will simulate keyboard input with an Arduino Pro Micro and a harmless command. I will look for device event 6416 with Plug and Play auditing, correlate it with PowerShell logs, write a Splunk detection and use Group Policy to restrict unknown USB devices. ATT&CK T1200, Hardware Additions."]],
+        ["Physical access logging", ["I will send ESP32 door (reed switch) and motion (PIR) events to Splunk and correlate them with logins. A door opening at 2 AM followed by a DC01 login two minutes later is an example of a planned correlation."]],
+        ["Temperature monitoring", ["I will feed ESP32 and BME280 temperature readings to Splunk and alert on overheating. This is an environmental availability control relevant to the CIA triad, Security+ and SOC 2."]],
+        ["Desk alert light", ["I will connect an LED strip to an ESP32 and turn it red when a Splunk alert fires."]]
+      ],
+      skills: ["Arduino / C++","ESP32","ESPHome","Sensors","Splunk HTTP Event Collector","Physical security","Group Policy"]
+    },
+    {
+      id: "pi", code: "PI", title: "Raspberry Pi projects", status: "Planned",
+      shelf: "hardware", indexTitle: "Raspberry Pi projects",
+      summary: "I will use small computers for network visibility, a home dashboard and a rebuilt smart speaker.",
+      sections: [
+        ["Pi-hole", ["I will block ads and trackers across the network and forward the DNS logs to Splunk."]],
+        ["OpenCanary honeypot", ["I will set up a decoy server, forward alerts about local network probes to Splunk and write a detection for them."]],
+        ["TV dashboard", ["I will use a Raspberry Pi and an old TV for a custom animated, lo-fi night-city dashboard with family updates."]],
+        ["Smart speaker rebuild", ["I will replace the internals of a Google Home Mini with a Raspberry Pi Zero 2 W connected to Claude."]]
+      ],
+      skills: ["Raspberry Pi","Linux","DNS","Deception technology","Log forwarding","UI design"]
+    },
+    {
+      id: "monitor", code: "NSM", title: "Network monitoring", status: "Planned",
+      shelf: "hardware", indexTitle: "Network monitoring",
+      summary: "I will give the lab a way to observe traffic crossing the network.",
+      sections: [["Planned scope", ["I will mirror traffic from a managed switch into Zeek or Security Onion for network security monitoring."]]],
+      skills: ["Port mirroring","Network monitoring","Zeek / Security Onion"]
+    },
+    {
+      id: "server", code: "SRV", title: "Home server & gaming PC", status: "Planned", note: "Saving for the build",
+      shelf: "hardware", indexTitle: "Home server",
+      summary: "I’m saving for a machine that can host the lab for longer sessions and later run more virtual machines.",
+      sections: [["Planned build", ["AMD Ryzen 7 5700X (8 cores), 32 GB DDR4 and 1 TB NVMe, with a GPU to be added later."]],
+        ["Future virtualisation", ["I will grow the lab into Proxmox with multiple VMs, a Kali Linux lab machine and a malware analysis sandbox."]]],
+      skills: ["Hardware","Proxmox","Virtualisation"]
+    }
+  ],
+  machines: [
+    {id:"dc", name:"AD-DC01", role:"Domain controller", icon:"server", status:"Done", project:"ad", address:"192.168.10.10",
+      note:"Windows Server 2022 runs the adlab.local domain. It handles accounts, groups and DNS on the isolated VirtualBox network."},
+    {id:"client", name:"AD-CL01", role:"Windows client", icon:"monitor", status:"Done", project:"ad", address:"192.168.10.20",
+      note:"This Windows 10 Pro client joined adlab.local after I corrected its DNS address from 198.168.10.10 to 192.168.10.10."},
+    {id:"gateway", name:"pfSense", role:"Lab gateway", icon:"gateway", phase:"1", project:"soc", address:"192.168.10.1",
+      note:"I installed the firewall, set the client gateway and verified internet access and DNS. Firewall rules and the CR-003 write-up are still to finish."},
+    {id:"splunk", name:"Splunk VM", role:"Desktop · Ubuntu Server", icon:"server", phase:"3", project:"soc", address:"Ubuntu Server 24.04",
+      note:"I plan to index Windows, Sysmon, firewall and LANL data in Splunk Enterprise. Its web UI will be available only on the home network."},
+    {id:"edr", name:"LimaCharlie", role:"Cloud EDR", icon:"network", phase:"4", project:"soc", address:"HTTPS 443",
+      note:"I plan to install a sensor on each Windows machine and send endpoint telemetry to LimaCharlie over HTTPS."}
+  ],
+  mapLabel: "adlab-net / 192.168.10.0/24",
+  scriptPlan: "I plan to write seven small scripts myself, one per phase.",
+  architecture: [
+    ["Laptop · VirtualBox","Internal network adlab-net, 192.168.10.0/24. AD-DC01 (Windows Server 2022, .10) and AD-CL01 (Windows 10 Pro, .20) will each run Splunk Universal Forwarder, Sysmon and a LimaCharlie EDR sensor."],
+    ["pfSense gateway","LAN 192.168.10.1, WAN bridged to the home network. The target policy is default deny with logging."],
+    ["Desktop · Splunk Enterprise","Ubuntu Server 24.04 VM with wineventlog, sysmon, pfsense and lanl indexes. Home-network-only web UI. The planned ufw policy allows log ports only from pfSense."],
+    ["Planned traffic","Windows and Sysmon events use TCP 9997 to Splunk. pfSense logs use UDP 5514 to Splunk. EDR telemetry uses HTTPS 443 to LimaCharlie cloud. Everything else will be blocked and logged."]
+  ],
+  workbench: {
+    mistypedDns: "198.168.10.10",
+    channels: [
+      { id:"network", title:"Lab map", href:"#lab-map", link:"Open lab map" },
+      { id:"dns", title:"DNS repair", href:"#project/ad", link:"Read the DNS repair" },
+      { id:"logs", title:"Planned Windows logs", href:"#route/windows", link:"Trace planned logs" }
+    ]
+  },
+  routes: [
+    {id:"windows", label:"Windows logs", source:"AD-DC01 / AD-CL01", from:["dc","client"], target:"Splunk VM", port:"TCP 9997", to:"splunk"},
+    {id:"firewall", label:"Firewall logs", source:"pfSense", from:["gateway"], target:"Splunk VM", port:"UDP 5514", to:"splunk"},
+    {id:"endpoint", label:"EDR telemetry", source:"AD-DC01 / AD-CL01", from:["dc","client"], target:"LimaCharlie", port:"HTTPS 443", to:"edr"}
+  ],
+  logJourney: {
+    route: "windows",
+    stops: [
+      {label:"Windows endpoints", plate:"WINDOWS", note:"Sysmon and Windows event logs will capture activity on AD-DC01 and AD-CL01. Each machine’s forwarder will send those events to Splunk."},
+      {label:"pfSense gateway", plate:"pfSense", note:"The gateway is installed. I still need to finish the firewall rules that will allow the log traffic and block other connections."},
+      {label:"Splunk Enterprise", plate:"SPLUNK", note:"On the desktop, the Ubuntu VM will receive the events. I’ll search the wineventlog and sysmon indexes when investigating an alert."}
+    ],
+    changeRequestPhase: "1"
+  },
+  phases: [
+    ["0","Prep","Done","VM snapshots, Splunk Developer licence, desktop virtualisation enabled, new SSD installed and bridged-networking test passed."],
+    ["1","pfSense gateway · CR-003","In progress","Firewall installed, client gateway set, internet and DNS verified. Firewall rules and write-up still to finish."],
+    ["2","Logging foundation","Planned","Audit policy GPO for logon, Kerberos, account and group changes, process creation with command lines, and PowerShell script block logging. Add Sysmon with a community configuration."],
+    ["4","EDR sensors","Planned","Install LimaCharlie on both Windows machines and write one rule for encoded PowerShell."],
+    ["—","Detection prep","Planned","Write plain-English logic and safe test plans for each detection."],
+    ["3","Splunk on Ubuntu","Planned","Set up the VM, forwarders, firewall log ingestion and add-ons."],
+    ["5","Five detections","Planned","Test and document the five core detections."],
+    ["6","Investigation INC-001","Planned","Investigate a simulation on my own lab machines from first alert through containment."],
+    ["5b","Measure on public data","Planned","Evaluate detections on public security events before and after tuning."],
+    ["5c","Metrics dashboard","Planned","Present detection results in a dashboard."],
+    ["7","Package and publish","Planned","Package the work and publish the lab documentation."]
+  ],
+  detections: [
+    ["D1","Brute force followed by success","Many failed logons (4625) for one account followed by a success (4624).","T1110"],
+    ["D2","Account lockout","Event 4740 on the domain controller, including the caller computer.","T1110"],
+    ["D3","Privileged group change","A member added to Domain Admins, Enterprise Admins or Administrators (4728, 4732, 4756).","T1098"],
+    ["D4","Encoded PowerShell","-EncodedCommand in process creation (4688 or Sysmon 1), with script content from 4104.","T1059.001, T1027"],
+    ["D5","Firewall deny spike","One internal source hitting many blocked ports or hosts in minutes.","T1046"],
+    ["D6 · optional","Configuration drift","Group Policy changes outside an approved change window (5136, 4739).","T1484.001"]
+  ],
+  detectionPlan:"I will document what each rule detects, its logic, safe tests, false positives, response steps and limitations. All tests will use harmless commands and my own test accounts on my own lab machines.",
+  incident: {
+    title:"INC-001 · planned simulation",
+    summary:"On my own lab machines, I will investigate a simulated sequence of password guessing, a successful sign-in, addition to Domain Admins and encoded PowerShell.",
+    steps:["Review alerts and build a timeline in Splunk.","Confirm the activity using endpoint evidence.","Contain the incident by disabling the account, removing group membership and resetting its password.","Write the incident report and record time to detect and time to contain."],
+    metrics:[["Time to detect","[measured after Phase 6]"],["Time to contain","[measured after Phase 6]"]]
+  },
+  measurement:{
+    plan:"I will evaluate the detections against Los Alamos National Laboratory (LANL) cyber-security events with labelled red-team activity and/or OTRF Security-Datasets, and report results before and after tuning.",
+    metrics:[
+      ["Precision","[measured after Phase 5b]","[measured after Phase 5b]"],
+      ["Recall","[measured after Phase 5b]","[measured after Phase 5b]"],
+      ["False positives per day","[measured after Phase 5b]","[measured after Phase 5b]"]
+    ]
+  },
+  scripts:["Connectivity check","Audit-policy check","Failed-logon extractor","Safe test-event generator","Incident timeline builder","AD access review","Group Policy drift check"],
+  roadmap:[
+    {project:"ad"},{project:"tickets",detail:"Partly complete · paused"},
+    {title:"SANS Cyber Quest CTF",status:"Done",detail:"Top 50 · October 2026"},
+    {project:"soc"},{project:"grc",detail:"Next iteration"},
+    {title:"CompTIA Security+",status:"In progress",detail:"Studying · early 2027 target"},
+    {title:"Arduino, ESP32 & Raspberry Pi add-ons",projects:["hardware","pi"]},
+    {project:"lambda"},{project:"cloudtrail"},{project:"server",detail:"Proxmox, Kali Linux and malware analysis sandbox"}
+  ],
+  skillGroups:[
+    ["Windows & AD",["Active Directory","DNS","Group Policy","NTFS permissions","SMB"]],
+    ["Networking",["pfSense","Firewall rules","Port mirroring","Network monitoring"]],
+    ["SIEM & detection",["Splunk / SPL","Sysmon","EDR / LimaCharlie","MITRE ATT&CK","Incident response"]],
+    ["Scripting",["PowerShell","Python","Automation"]],
+    ["Cloud",["Microsoft 365 / Entra ID","AWS Lambda","CloudTrail","IAM"]],
+    ["GRC & process",["CIS Controls","Risk management","Change management","Access review"]],
+    ["Hardware",["Arduino / C++","ESP32","Raspberry Pi","Sensors","Proxmox"]]
+  ]
+};

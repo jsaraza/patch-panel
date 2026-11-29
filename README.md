@@ -1,0 +1,31 @@
+# Patch Panel
+
+Jaime Saraza’s cybersecurity home lab portfolio. Static HTML, CSS and vanilla JavaScript. Fonts, the workbench illustration and the diagram assets are included. Open index.html in a browser to use it locally.
+
+## Publish with GitHub Pages
+
+1. Extract the GitHub Pages ZIP. Put index.html, styles.css, script.js, data.js, theme.js, cutaway.js, workbench.js, shelf-models.js and the assets folder at the root of your GitHub repository. In the development checkout these site files are in dist/.
+2. Commit the files to main. Open Settings → Pages → Build and deployment. Choose **Deploy from a branch**, **main** and **/ (root)**, then save.
+3. Once GitHub finishes deployment, open the URL shown under Pages. A project link such as #project/soc works when shared or refreshed under a repository subpath.
+
+## Update the lab
+
+Open data.js. In LAB.projects, find the project by id and edit status to **Done**, **In progress** or **Planned**. The project page, index, status filter and linked roadmap entries read this value. Update its summary, note, sections and repo when the evidence changes. Keep IDs stable to preserve shared links.
+
+LAB.phases stores individual Mini-SOC phase states. Machines tied to a phase inherit its badge. LAB.machines, LAB.architecture and LAB.routes describe the physical topology and its intended flows. The built/target diagrams depict the current topology in this release. When equipment is connected, revise the relevant records and diagram positions to match the new wiring.
+
+The workbench CRT cycles between the lab map, the DNS repair and the planned Windows log route. Its dial and links use LAB.workbench. Route markers use the from and to machine IDs in LAB.routes.
+
+The project index has three illustrated shelves. Edit a project's shelf and indexTitle in data.js to place it or change its short label. The case file keeps its full title and plain-English summary. Each shelf count reflects the active status and skill filters. The drawings load on demand from shelf-models.js. Only the selected shelf's SVGs are rendered. Reduced motion keeps them still.
+
+Selecting a project from a shelf feeds a full-screen punch card through the reader. Each column on the card encodes one UTF-8 byte of the project's title. The code, status and title come from the same project record. Escape skips the motion. Reduced motion and direct links open the notes immediately.
+
+LAB.logJourney holds the notes for the three stops in the scroll-driven cutaway. The illustration represents the planned Windows log route. Select a stop for manual control. With reduced motion enabled the trays stay in a fixed exploded view.
+
+LAB.profile holds the photo path, résumé PDF path, LinkedIn URL and email. Empty values show labelled placeholders. Use relative asset paths for files. Edit LAB.measurement and LAB.incident only when results have been measured.
+
+## Content and assets
+
+The first-person summaries are edited for length from Jamie’s brief. The workbench is an original AI-generated concept illustration. The lab diagram follows the supplied architecture. Planned routes illustrate intended traffic. A separate GRC entry makes the planned second iteration of Project 3 directly linkable.
+
+Barlow, Barlow Condensed and IBM Plex Mono are bundled under the SIL Open Font License. Their notices are in assets/.
