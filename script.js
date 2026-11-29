@@ -145,16 +145,47 @@ function projects(announce = false) {
   }
   if (announce) $("announcement").textContent = label + ", " + rows.length + (rows.length === 1 ? " project" : " projects");
 }
+const roadStops = LAB.roadmap.map(item => {
+  const project = projectById.get(item.project);
+  const related = (item.projects || []).map(id => projectById.get(id)).filter(Boolean);
+  const projects = project ? [project] : related;
+  const status = item.status || (projects.every(p => p.status === projects[0]?.status)
+    ? projects[0]?.status : "In progress") || "Planned";
+  const title = item.title || project?.title || item.label;
+  return { ...item, title, status, projects, label:item.label || project?.indexTitle || title,
+    symbol:item.symbol || item.project, summary:project?.summary };
+});
+
+function roadLink(p, text) {
+  return `<a href="#project/${esc(encodeURIComponent(p.id))}">${esc(text)}</a>`;
+}
+
 function roadmap() {
-  $("road-list").innerHTML = LAB.roadmap.map(item => {
-    const p = projectById.get(item.project);
-    const group = (item.projects || []).map(id => projectById.get(id));
-    const groupStatus = group.length && (group.every(x => x.status === group[0].status) ? group[0].status : "In progress");
-    const name = item.title || p.title;
-    const title = p ? `<a href="#project/${esc(p.id)}">${esc(name)}</a>` : esc(name);
-    const related = group.map(x => `<a href="#project/${esc(x.id)}">${esc(x.title)}</a>`).join(" / ");
-    return `<li><div>${title}${item.detail ? `<small>${esc(item.detail)}</small>` : ""}${related ? `<small>${related}</small>` : ""}</div>${badge(item.status || groupStatus || p.status)}</li>`;
+  $("road-list").innerHTML = roadStops.map(stop => {
+    const title = stop.project ? roadLink(stop.projects[0], stop.title) : esc(stop.title);
+    const related = stop.project ? "" : stop.projects.map(p => roadLink(p, p.title)).join(" / ");
+    return `<li><div>${title}${stop.detail ? `<small>${esc(stop.detail)}</small>` : ""}${related ? `<small>${related}</small>` : ""}</div>${badge(stop.status)}</li>`;
   }).join("");
+  // The working list stays available while the optional diagram is on its way.
+  function loadDiagram() {
+    const skin = document.createElement("link");
+    skin.id = "road-skin";
+    skin.rel = "stylesheet";
+    skin.href = "roadmap.css?v=1";
+    skin.addEventListener("load", () => { skin.dataset.ready = "true"; }, {once:true});
+    document.head.append(skin);
+    const script = document.createElement("script");
+    script.src = "roadmap.js?v=1";
+    document.head.append(script);
+  }
+  if (!("IntersectionObserver" in window)) { loadDiagram(); return; }
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      loadDiagram();
+    }
+  }, { rootMargin:"600px" });
+  observer.observe($("roadmap"));
 }
 const positions = {
   built:{dc:[24,26],client:[24,76],gateway:[72,51]},
@@ -465,6 +496,10 @@ document.addEventListener("click", e => {
     if (a.closest(".inspector")) returnLink={hash:"#node/"+machine,nodeId:"node-"+machine,label:"lab map"};
     else if (a.closest(".journey")) returnLink={hash:"#signal-path",selector:".journey-notes .text-link",label:"the log cutaway"};
     else if (a.closest(".slip-printer")) returnLink={hash:"#roadmap",selector:".change-slip",label:"roadmap"};
+    else if (a.closest("#roadmap")) {
+      const selector = a.closest("#road-note") ? "#road-note" : "#road-list";
+      returnLink={hash:"#roadmap",selector:selector+' a[href="'+CSS.escape(a.hash)+'"]',label:"roadmap"};
+    }
     else if (a.id==="crt-link") returnLink={hash:"#top",selector:"#crt-link",label:"the workbench"};
     else if (indexRequest && skill) returnLink={hash:"#skill/"+encodeURIComponent(skill),projectHash:a.hash,label:"filtered project index"};
     else returnLink={hash:"#projects",projectHash:a.hash,label:"project index"};

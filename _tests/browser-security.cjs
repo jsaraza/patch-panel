@@ -143,3 +143,76 @@ test("browser enforces resource and referrer policies and validates editable lin
     } finally { await context.close(); }
   } finally { await browser.close(); }
 });
+
+test("roadmap views share ten milestones and preserve navigation at desktop and phone widths", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PATCH_PANEL_CHROMIUM_PATH });
+  try {
+    for (const width of [1280, 390, 320]) {
+      const { context, page, errors, unexpected } = await fixture(browser, {
+        viewport: { width, height: 844 }, reducedMotion: width < 700 ? "reduce" : "no-preference"
+      });
+      try {
+        assert.equal(await page.locator('script[src^="roadmap.js"]').count(), 0);
+        await page.locator("#roadmap").scrollIntoViewIfNeeded();
+        const stops = page.locator(".route-stop");
+        await stops.first().waitFor();
+        assert.equal(await stops.count(), 10);
+        assert.equal(await page.locator("#road-list li").count(), 10);
+        const statuses = await page.locator("#road-list li > .badge").allTextContents();
+        for (let i = 0; i < 10; i++) {
+          await stops.nth(i).press("Enter");
+          assert.equal(await stops.nth(i).getAttribute("aria-pressed"), "true");
+          assert.equal(await page.locator("#road-note .badge").textContent(), statuses[i]);
+        }
+        assert.equal(await page.locator(".route-stop[aria-pressed=true]").count(), 1);
+        if (width < 700) assert.equal(await page.locator("#road-diagram").evaluate(el => el.getAnimations({ subtree:true }).length), 0);
+        const board = await page.locator("#route-field").boundingBox();
+        for (const stop of await stops.all()) {
+          const box = await stop.boundingBox();
+          assert.ok(box.width >= 44 && box.height >= 44);
+          assert.ok(box.x >= board.x - 1 && box.x + box.width <= board.x + board.width + 1);
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await stops.nth(6).press("Enter");
+        const hardware = page.locator('#road-note a[href="#project/pi"]');
+        await hardware.press("Enter");
+        await page.getByRole("heading", {name:"Raspberry Pi projects", exact:true}).waitFor();
+        await page.locator(".case-end a").press("Enter");
+        await page.waitForFunction(() => document.activeElement.closest("#road-note") !== null);
+        await page.locator("#road-show-list").press("Space");
+        assert.equal(await page.locator("#road-diagram").isHidden(), true);
+        const ticket = page.locator('#road-list a[href="#project/tickets"]');
+        await ticket.press("Enter");
+        await page.getByRole("heading", {name:"IT Support Ticket Portfolio", exact:true}).waitFor();
+        await page.locator(".case-end a").press("Enter");
+        await page.waitForFunction(() => document.activeElement.closest("#road-list") !== null);
+        await page.reload();
+        await page.locator('#road-show-list[aria-pressed="true"]').waitFor();
+        await page.locator("#road-show-map").press("Enter");
+        await page.locator('.route-stop[aria-pressed="true"]').waitFor();
+        assert.deepEqual(await page.evaluate(() => window.policyEvents), []);
+        assert.deepEqual(errors, []);
+        assert.deepEqual(unexpected, []);
+      } finally { await context.close(); }
+    }
+  } finally { await browser.close(); }
+});
+
+test("the list and its project links work if a diagram asset is unavailable", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PATCH_PANEL_CHROMIUM_PATH });
+  try {
+    for (const name of ["roadmap.css", "roadmap.js"]) {
+      const { context, page } = await fixture(browser);
+      try {
+        await page.route(url => url.pathname.endsWith("/" + name), route => route.abort());
+        const failed = page.waitForEvent("requestfailed", r => new URL(r.url()).pathname.endsWith("/" + name));
+        await page.locator("#roadmap").scrollIntoViewIfNeeded();
+        await failed;
+        assert.ok(await page.locator("#road-log").isVisible());
+        assert.ok(await page.locator("#road-switch").isHidden());
+        await page.locator('#road-list a[href="#project/grc"]').press("Enter");
+        await page.getByRole("heading", {name:"GRC iteration", exact:true}).waitFor();
+      } finally { await context.close(); }
+    }
+  } finally { await browser.close(); }
+});

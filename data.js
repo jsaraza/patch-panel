@@ -207,12 +207,12 @@ const LAB = {
   },
   scripts:["Connectivity check","Audit-policy check","Failed-logon extractor","Safe test-event generator","Incident timeline builder","AD access review","Group Policy drift check"],
   roadmap:[
-    {project:"ad"},{project:"tickets",detail:"Partly complete · paused"},
-    {title:"SANS Cyber Quest CTF",status:"Done",detail:"Top 50 · October 2026"},
-    {project:"soc"},{project:"grc",detail:"Next iteration"},
-    {title:"CompTIA Security+",status:"In progress",detail:"Studying · early 2027 target"},
-    {title:"Arduino, ESP32 & Raspberry Pi add-ons",projects:["hardware","pi"]},
-    {project:"lambda"},{project:"cloudtrail"},{project:"server",detail:"Proxmox, Kali Linux and malware analysis sandbox"}
+    {project:"ad",label:"AD lab"},{project:"tickets",label:"Tickets",detail:"Partly complete · paused"},
+    {title:"SANS Cyber Quest CTF",label:"Cyber Quest",symbol:"flag",status:"Done",detail:"Top 50 · October 2026"},
+    {project:"soc",label:"Mini-SOC"},{project:"grc",label:"GRC review",detail:"Next iteration"},
+    {title:"CompTIA Security+",label:"Security+",symbol:"study",status:"In progress",detail:"Studying · early 2027 target"},
+    {title:"Arduino, ESP32 & Raspberry Pi add-ons",label:"Lab add-ons",symbol:"hardware",projects:["hardware","pi"]},
+    {project:"lambda",label:"Lambda"},{project:"cloudtrail",label:"CloudTrail"},{project:"server",label:"Home server",detail:"Proxmox, Kali Linux and malware analysis sandbox"}
   ],
   skillGroups:[
     ["Windows & AD",["Active Directory","DNS","Group Policy","NTFS permissions","SMB"]],

@@ -1,0 +1,90 @@
+/* The roadmap is a service drawing with a copper route and a removable paper key. */
+.road-head {align-items:center}
+.road-switch {align-self:center;color:var(--ink)}
+.road-layout {align-items:start}
+.route-sheet {
+  --board:#303c35; --etch:#adb8a5; --silk:#f7f3e5; --socket:#35433b; --trace:#e7915f;
+  display:grid; grid-template-columns:minmax(0, 2.25fr) minmax(15rem, 1fr);
+  border:1px solid #94a08e; background:var(--board);
+}
+:root[data-theme="dark"] .route-sheet {--board:#242e29;--socket:#2d3932}
+.route-face {
+  min-width:0; padding:1rem clamp(.2rem,1vw,1rem); color:var(--silk);
+  background-image:radial-gradient(circle at 1px 1px,#84957e45 .8px,transparent 1px);
+  background-size:12px 12px;
+}
+.route-key {
+  display:flex; align-items:center; gap:.75rem; margin:0 .75rem .6rem;
+  font:500 .875rem/1.4 var(--mono);color:#e1e5d7;
+}
+.route-key::after {content:"";flex:1;border-top:1px solid #84957e}
+.route-field {
+  --row-height:8.25rem;
+  position:relative; isolation:isolate; display:grid;grid-template-columns:repeat(var(--route-cols, 5),minmax(0,1fr));
+  grid-auto-rows:var(--row-height);
+}
+#route-copper {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#route-copper path {fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.route-wire {stroke:var(--etch);stroke-width:1.6}
+.route-pulse {stroke:var(--trace);stroke-width:3.5}
+.route-stop {
+  width:fit-content;max-width:100%;min-width:44px;align-self:start;justify-self:center;
+  margin-top:calc(var(--row-height) * .3 - 1.25rem);display:grid;justify-items:center;gap:.28rem;
+  border:0;padding:0 .1rem .28rem;background:transparent;color:inherit;
+}
+.socket {
+  display:inline-flex;position:relative;align-items:center;justify-content:center;gap:.22rem;
+  height:2.5rem;padding:0 .38rem;background:var(--socket);border:1px solid var(--etch);
+  border-radius:2px;box-shadow:inset 0 -3px #101b1545;
+}
+.socket::before,.socket::after {content:"";position:absolute;top:calc(50% - 3px);width:4px;height:6px;background:var(--etch)}
+.socket::before {right:100%}.socket::after {left:100%}
+.socket svg,.route-folio svg {width:1.8rem;height:1.65rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.socket-id {font:500 .75rem var(--mono);align-self:end;line-height:1.3}
+.route-stop strong {font:600 1.12rem/1.05 var(--display);overflow-wrap:anywhere}
+.route-stop .badge {font:400 .875rem/1.35 var(--mono);gap:.23rem}
+.route-stop .s0,.road-list .s0 {color:#b2d9c2}
+.route-stop .s1,.road-list .s1 {color:#ffb58c}
+.route-stop .s2,.road-list .s2 {color:#d6dcd3}
+.route-stop[aria-pressed=true] .socket {background:#ffc39c;color:#312d24;border-color:#ffc39c}
+.route-stop:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:3px}
+.route-stop:focus-visible,.road-head button:focus-visible {outline:2px solid #ffc39c;outline-offset:3px}
+.route-note {
+  --teal:#215d46;--rust:#8b371d;--slate:#4d5961;
+  display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;
+  min-width:0;border-inline-start:2px dashed #9f9d89;padding:1.2rem clamp(1rem,2.1vw,2rem);
+  background:#eeeada;color:#303329;
+}
+.route-folio {
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding-bottom:.6rem;
+  border-bottom:1px solid #a6a891; font:500 .85rem/1.4 var(--mono);
+}
+.route-folio svg {width:2.1rem;height:1.9rem;stroke:#70503a}
+.route-note h3 {font:700 clamp(1.7rem,2.4vw,2.25rem)/1.03 var(--display)}
+.route-note p {font:400 1rem/1.42 var(--text)}
+.route-note .route-detail {font:500 .875rem/1.45 var(--mono)}
+.route-links {margin-top:auto;padding-top:.4rem;display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .9rem}
+.route-links a {font:600 1rem/1.5 var(--text);text-decoration-thickness:1px}
+.route-links a:focus-visible {outline-color:#8b371d}
+@media(max-width:1000px) {
+  .route-sheet {grid-template-columns:1fr}
+  .route-note {border-inline-start:0;border-top:2px dashed #9f9d89}
+  .route-note p {max-width:66ch}
+}
+@media(max-width:700px) {
+  .road-head {flex-direction:row;flex-wrap:wrap;align-items:center;gap:.75rem}
+  .road-head .road-switch {align-self:center}
+  .road-switch button {min-height:42px}
+  .route-face {padding:.85rem .15rem .3rem}
+  .route-field {--row-height:6.4rem}
+  .route-note {padding:.85rem 1rem 1rem}
+  .route-stop .badge {font-size:.82rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .route-stop[aria-pressed=true] .socket svg {animation:socket-seat .22s ease-out}
+  @keyframes socket-seat {from {transform:translateY(-3px)}}
+}
+@media(forced-colors:active) {
+  .route-stop[aria-pressed=true] .socket {outline:3px solid Highlight}
+  .route-wire {stroke:CanvasText}.route-pulse {stroke:Highlight}
+}
