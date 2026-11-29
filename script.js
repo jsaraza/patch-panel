@@ -40,17 +40,48 @@ function machineStatus(m) {
 function noteText(text) {
   return `<span class="quiet">${esc(text)}</span>`;
 }
+// Parse editable destinations before placing them in a link or image.
+function httpsLink(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+  } catch { return ""; }
+}
+
+function localAsset(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const base = new URL(".", location.href);
+    const url = new URL(value, base);
+    if (!["http:", "https:", "file:"].includes(base.protocol) ||
+        url.protocol !== base.protocol || url.host !== base.host || url.username || url.password) return "";
+    if (base.protocol === "file:" && !url.pathname.startsWith(base.pathname)) return "";
+    return url.href;
+  } catch { return ""; }
+}
+
+function emailLink(value) {
+  if (typeof value !== "string") return "";
+  const match = /^([^\s@?#,;<>]+)@([^\s@?#,;<>]+)$/u.exec(value.trim());
+  return match ? "mailto:" + encodeURIComponent(match[1]) + "@" + encodeURIComponent(match[2]) : "";
+}
+
 function setupProfile() {
+  const github = httpsLink(profile.github);
+  const resume = localAsset(profile.resume) || httpsLink(profile.resume);
+  const photo = localAsset(profile.photo);
   $("byline-name").textContent = profile.name + " / " + profile.nickname;
   $("pitch").textContent = profile.pitch;
-  $("header-github").href = profile.github;
+  if (github) $("header-github").href = github;
+  else $("header-github").removeAttribute("href");
   $("header-github").innerHTML = icon("github", 18) + '<span class="github-label">GitHub</span>';
   $("facts").innerHTML = LAB.facts.map(([value,label,symbol]) => `<div class="fact">${icon(symbol)}<strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join("");
-  $("resume").innerHTML = profile.resume ? `<a href="${esc(profile.resume)}" class="resume">${icon("file",16)}Résumé PDF</a>` : `<span class="resume">${icon("file",16)}Résumé <small>Pending</small></span>`;
+  $("resume").innerHTML = resume ? `<a href="${esc(resume)}" class="resume">${icon("file",16)}Résumé PDF</a>` : `<span class="resume">${icon("file",16)}Résumé <small>Pending</small></span>`;
   $("about-title").textContent = profile.name;
-  $("portrait").innerHTML = profile.photo ? `<img src="${esc(profile.photo)}" alt="${esc(profile.name)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
+  $("portrait").innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(profile.name)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
   $("about-copy").innerHTML = profile.about.map(s => `<p>${esc(s)}</p>`).join("");
-  $("contact-links").innerHTML = `<a href="${esc(profile.github)}">${icon("github",18)}github.com/jsaraza</a>` + [["Email",profile.email ? "mailto:"+profile.email : ""],["LinkedIn",profile.linkedIn]].map(([label,url]) => url ? `<a href="${esc(url)}">${label}</a>` : `<span>${label} <small>Placeholder</small></span>`).join("");
+  $("contact-links").innerHTML = (github ? `<a href="${esc(github)}">${icon("github",18)}github.com/jsaraza</a>` : "") + [["Email",emailLink(profile.email)],["LinkedIn",httpsLink(profile.linkedIn)]].map(([label,url]) => url ? `<a href="${esc(url)}">${label}</a>` : `<span>${label} <small>Placeholder</small></span>`).join("");
   $("skill-list").innerHTML = LAB.skillGroups.map(([label,values]) => `<div class="skill-row"><h3>${esc(label)}</h3><div>${values.map(s => `<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div></div>`).join("");
 }
 function setupShelves() {
@@ -120,8 +151,8 @@ function roadmap() {
     const group = (item.projects || []).map(id => projectById.get(id));
     const groupStatus = group.length && (group.every(x => x.status === group[0].status) ? group[0].status : "In progress");
     const name = item.title || p.title;
-    const title = p ? `<a href="#project/${p.id}">${esc(name)}</a>` : esc(name);
-    const related = group.map(x => `<a href="#project/${x.id}">${esc(x.title)}</a>`).join(" / ");
+    const title = p ? `<a href="#project/${esc(p.id)}">${esc(name)}</a>` : esc(name);
+    const related = group.map(x => `<a href="#project/${esc(x.id)}">${esc(x.title)}</a>`).join(" / ");
     return `<li><div>${title}${item.detail ? `<small>${esc(item.detail)}</small>` : ""}${related ? `<small>${related}</small>` : ""}</div>${badge(item.status || groupStatus || p.status)}</li>`;
   }).join("");
 }
@@ -150,16 +181,25 @@ function graph(planned, interactive = true) {
       <path class="packet-rim" d="M0 0h.01"/><path class="packet-core" d="M0 0h.01"/></g></g>`;
   }).join("") : "";
   const nodes = Object.keys(coords).map(id => {
-    const m=machineById.get(id), status=machineStatus(m), [x,y]=coords[id];
+    const m=machineById.get(id), status=machineStatus(m);
     const content = `${icon(m.icon,28)}<span class="node-copy"><strong>${esc(m.name)}</strong><small>${esc(m.role)}</small></span><span class="node-state s${statuses.indexOf(status)}" aria-label="${esc(status)}"><b></b></span>`;
     const selected = interactive && id === machine;
-    return `<div class="node-slot" ${interactive ? `id="slot-${id}"` : ""} style="--x:${x}%;--y:${y}%">${interactive ? `<a class="node ${selected ? "chosen" : ""}" id="node-${id}" href="#node/${id}" title="${esc(m.role+" · "+status)}" ${selected ? 'aria-current="true"' : ""}>${content}</a>` : `<div class="node">${content}</div>`}</div>`;
+    return `<div class="node-slot" ${interactive ? `id="slot-${id}"` : ""} data-machine="${id}">${interactive ? `<a class="node ${selected ? "chosen" : ""}" id="node-${id}" href="#node/${id}" title="${esc(m.role+" · "+status)}" ${selected ? 'aria-current="true"' : ""}>${content}</a>` : `<div class="node">${content}</div>`}</div>`;
   }).join("");
   return `<svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}${packets}</svg>${nodes}`;
 }
+function positionNodes(graphElement, planned) {
+  const coords = planned ? positions.plan : positions.built;
+  for (const slot of graphElement.querySelectorAll(".node-slot")) {
+    const [x, y] = coords[slot.dataset.machine];
+    slot.style.setProperty("--x", x + "%");
+    slot.style.setProperty("--y", y + "%");
+  }
+}
+
 function inspector() {
   const m = machineById.get(machine);
-  $("inspector").innerHTML = m ? `<div class="inspector-top"><span class="micro">Machine notes</span><button class="close-notes" data-action="close-notes" aria-label="Close machine notes">×</button></div><div class="inspect-name">${icon(m.icon,32)}<h3>${esc(m.name)}</h3></div>${badge(machineStatus(m))}<div class="address">${esc(m.address)}</div><p>${esc(m.note)}</p><a class="text-link" href="#project/${m.project}">Read project notes</a>` : `<div class="micro">Machine notes</div><p>Select a machine to inspect its role and project notes.</p>`;
+  $("inspector").innerHTML = m ? `<div class="inspector-top"><span class="micro">Machine notes</span><button class="close-notes" data-action="close-notes" aria-label="Close machine notes">×</button></div><div class="inspect-name">${icon(m.icon,32)}<h3>${esc(m.name)}</h3></div>${badge(machineStatus(m))}<div class="address">${esc(m.address)}</div><p>${esc(m.note)}</p><a class="text-link" href="#project/${esc(m.project)}">Read project notes</a>` : `<div class="micro">Machine notes</div><p>Select a machine to inspect its role and project notes.</p>`;
 }
 function moveInspector() {
   const panel = $("inspector");
@@ -173,7 +213,7 @@ function traceReceipt(chosen) {
   if (!chosen.from.includes("gateway")) hops.push(machineById.get("gateway").name);
   hops.push(chosen.target);
   return `<div class="trace-receipt"><p>Planned · <strong>${esc(chosen.port)}</strong></p>
-    <ol aria-label="Planned route">${hops.map((name,i) => `<li style="--hop-delay:${i*600}ms">${esc(name)}</li>`).join("")}</ol></div>`;
+    <ol aria-label="Planned route">${hops.map(name => `<li>${esc(name)}</li>`).join("")}</ol></div>`;
 }
 function playPackets() {
   if (calmMotion.matches || phone.matches) return;
@@ -208,7 +248,7 @@ function selectTrace(selected, navigate) {
   machine = selected.to;
   drawMap();
   if (navigate) align("lab-map",true);
-  else document.querySelector(`[data-trace="${route}"]`).focus({preventScroll:true});
+  else Array.from($("trace-controls").querySelectorAll("[data-trace]")).find(button => button.dataset.trace === route)?.focus({preventScroll:true});
   $("announcement").textContent="Planned route. "+selected.source+" to "+selected.target+" on "+selected.port;
   playPackets();
 }
@@ -220,8 +260,9 @@ function drawMap() {
   $("planned").setAttribute("aria-pressed", String(plan));
   $("map-label").textContent = plan ? "Mini-SOC / target architecture" : LAB.mapLabel;
   $("graph").innerHTML = graph(plan);
+  positionNodes($("graph"), plan);
   const chosen = LAB.routes.find(r => r.id === route);
-  $("trace-controls").innerHTML = plan ? `<div class="traces"><span class="micro">Trace a planned route</span><div class="trace-buttons">${LAB.routes.map(r => `<button data-trace="${r.id}" aria-pressed="${r.id===route}">${esc(r.label)}</button>`).join("")}</div>${traceReceipt(chosen)}</div>` : "";
+  $("trace-controls").innerHTML = plan ? `<div class="traces"><span class="micro">Trace a planned route</span><div class="trace-buttons">${LAB.routes.map(r => `<button data-trace="${esc(r.id)}" aria-pressed="${r.id===route}">${esc(r.label)}</button>`).join("")}</div>${traceReceipt(chosen)}</div>` : "";
   inspector();
   moveInspector();
 }
@@ -240,13 +281,15 @@ function socContent() {
     <a class="text-link" href="#project/grc">Explore the planned GRC iteration</a>`;
 }
 function showCase(p) {
+  const repo = httpsLink(p.repo);
   const origin = returnLink?.hash.startsWith("#node/") && machineById.get(returnLink.hash.slice(6));
   const plate = origin ? `<span class="origin-plate">${esc(origin.name)}</span>` : "";
   $("home").hidden = true;
   const article = $("case");
   article.hidden = false;
   const sections = p.sections.map(([title,items]) => `<section><h2>${esc(title)}</h2>${items.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`).join("");
-  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${p.repo ? `<a class="button primary" href="${esc(p.repo)}">${icon("github",16)}GitHub repository</a>` : ""}</header><div class="case-body">${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
+  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</header><div class="case-body">${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
+  if (p.id === "soc") positionNodes(article.querySelector(".static-graph"), true);
   document.title = p.title+" — Patch Panel";
   window.scrollTo(0,0);
   $("case-title").focus({preventScroll:true});
@@ -381,7 +424,9 @@ function routePage(initial = false) {
     else if(wasCase) align("top");
   }
   if((wasCase || wasOpening) && returnLink && location.hash===returnLink.hash) {
-    const el=document.querySelector(returnLink.selector);
+    const el = returnLink.projectHash
+      ? Array.from($("project-list").querySelectorAll(".project-row")).find(link => link.hash === returnLink.projectHash)
+      : returnLink.nodeId ? $(returnLink.nodeId) : document.querySelector(returnLink.selector);
     if(el) {el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});}
   }
 }
@@ -417,12 +462,12 @@ document.addEventListener("click", e => {
   if(!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   if(a.hash.startsWith("#project/") && $("case").hidden) {
     indexRequest = a.classList.contains("project-row") ? a.hash : "";
-    if (a.closest(".inspector")) returnLink={hash:"#node/"+machine,selector:"#node-"+machine,label:"lab map"};
+    if (a.closest(".inspector")) returnLink={hash:"#node/"+machine,nodeId:"node-"+machine,label:"lab map"};
     else if (a.closest(".journey")) returnLink={hash:"#signal-path",selector:".journey-notes .text-link",label:"the log cutaway"};
     else if (a.closest(".slip-printer")) returnLink={hash:"#roadmap",selector:".change-slip",label:"roadmap"};
     else if (a.id==="crt-link") returnLink={hash:"#top",selector:"#crt-link",label:"the workbench"};
-    else if (indexRequest && skill) returnLink={hash:"#skill/"+encodeURIComponent(skill),selector:'.project-row[href="'+a.hash+'"]',label:"filtered project index"};
-    else returnLink={hash:"#projects",selector:'.project-row[href="'+a.hash+'"]',label:"project index"};
+    else if (indexRequest && skill) returnLink={hash:"#skill/"+encodeURIComponent(skill),projectHash:a.hash,label:"filtered project index"};
+    else returnLink={hash:"#projects",projectHash:a.hash,label:"project index"};
   }
   if(a.hash===location.hash) {e.preventDefault();routePage();}
 });

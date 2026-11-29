@@ -406,7 +406,9 @@ details p{margin:.6rem 0 0 1.1rem}
 .trace-receipt{margin-top:.8rem;padding:.6rem .75rem .8rem;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .traces .trace-receipt p{margin:0 0 .6rem;padding:0;font-size:.78rem;letter-spacing:.02em}
 .trace-receipt ol{display:flex;list-style:none;margin:0;padding:0}
-.trace-receipt li{position:relative;flex:1;min-width:0;padding:.95rem .4rem 0 0;font:500 .8rem/1.35 var(--mono);overflow-wrap:anywhere}
+.trace-receipt li:nth-child(2){--hop-delay:600ms}
+.trace-receipt li:nth-child(3){--hop-delay:1200ms}
+.trace-receipt li{--hop-delay:0ms;position:relative;flex:1;min-width:0;padding:.95rem .4rem 0 0;font:500 .8rem/1.35 var(--mono);overflow-wrap:anywhere}
 .trace-receipt li::before{content:"";position:absolute;z-index:1;left:0;top:0;width:8px;height:8px;background:var(--card);border:2px solid var(--rust);border-radius:50%}
 .trace-receipt li:not(:last-child)::after{content:"";position:absolute;top:5px;left:5px;width:100%;height:2px;background:var(--rust);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){

@@ -59,7 +59,8 @@
   function showStation(announce) {
     const current = stations[station];
     picture.innerHTML = views[current.id]();
-    link.href = current.href;
+    if (typeof current.href === "string" && current.href.startsWith("#")) link.setAttribute("href", current.href);
+    else link.removeAttribute("href");
     link.textContent = current.link;
     const next = stations[(station+1) % stations.length];
     tune.title = "Tune to "+next.title;

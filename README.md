@@ -24,6 +24,14 @@ LAB.logJourney holds the notes for the three stops in the scroll-driven cutaway.
 
 LAB.profile holds the photo path, résumé PDF path, LinkedIn URL and email. Empty values show labelled placeholders. Use relative asset paths for files. Edit LAB.measurement and LAB.incident only when results have been measured.
 
+## Browser security and tests
+
+The portfolio serves its scripts, styles, fonts and images from the same origin. The Content Security Policy in index.html blocks inline scripts and style attributes, background network connections, frames, plug-ins, workers, changes to the document base URL and form submissions. External links use a no-referrer policy. GitHub Pages controls HTTP response headers, including HSTS. A rule limiting which other sites can frame the portfolio would require a `frame-ancestors` response header.
+
+Use HTTPS for web links, a plain mailbox for email, and a local asset path for the photo. The résumé can use a local path or an HTTPS URL. The CRT links use in-page fragments. Treat data.js as trusted source code when reviewing commits.
+
+The browser regression suite runs with Node.js, Playwright and Chromium in a development environment. Run `node --test _tests/browser-security.cjs` from the repository root. If using an installed Chromium instead of Playwright’s browser, set `PATCH_PANEL_CHROMIUM_PATH` to its executable. The suite serves test responses in memory and checks the browser policy, editable destinations, project navigation, themes and map at desktop and phone sizes.
+
 ## Content and assets
 
 The first-person summaries are edited for length from Jamie’s brief. The workbench is an original AI-generated concept illustration. The lab diagram follows the supplied architecture. Planned routes illustrate intended traffic. A separate GRC entry makes the planned second iteration of Project 3 directly linkable.
