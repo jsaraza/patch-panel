@@ -6,15 +6,26 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Explore Jaime Saraza’s hands-on cybersecurity home lab, project notes and blue-team roadmap.">
-  <title>Patch Panel — Jaime Saraza’s home lab</title>
+  <meta name="description" content="Explore Jaime Saraza’s Active Directory lab, documented help desk tickets and Mini-SOC build, with screenshots and change records from the lab.">
+  <title>Jaime Saraza — IT Support &amp; Security Home Lab</title>
+  <link rel="canonical" href="https://jsaraza.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jsaraza.dev/">
+  <meta property="og:title" content="Jaime Saraza — IT Support &amp; Security Home Lab">
+  <meta property="og:description" content="Explore Jaime Saraza’s Active Directory lab, documented help desk tickets and Mini-SOC build, with screenshots and change records from the lab.">
+  <meta property="og:image" content="https://jsaraza.dev/assets/portfolio-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jaime Saraza’s IT Support &amp; Security Home Lab, with an illustrated computer workbench.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/patch.svg" type="image/svg+xml">
   <link rel="preload" href="assets/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="data.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="data.js?v=5" defer></script>
   <script src="cutaway.js" defer></script>
-  <script src="script.js?v=4" defer></script>
+  <script src="script.js?v=5" defer></script>
   <script src="workbench.js?v=2" defer></script>
 </head>
 <body>
@@ -22,7 +33,7 @@
   <header class="mast"><div class="wrap mast-inner">
     <a class="brand" href="#top" aria-label="Patch Panel home"><img src="assets/patch.svg" alt="" width="34" height="34">PATCH PANEL</a>
     <nav aria-label="Main navigation" id="main-nav">
-      <a href="#lab-map">Lab map</a><a href="#projects">Projects</a><a href="#roadmap">Roadmap</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a href="#projects">Projects</a><a href="#lab-map">Lab map</a><a href="#roadmap">Roadmap</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
     <a id="header-github" class="github" aria-label="GitHub"></a>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
@@ -40,7 +51,8 @@
           <div class="byline"><span class="orange-rule"></span><span id="byline-name"></span></div>
           <h1 id="hero-title">Inside my<br>home lab<span>.</span></h1>
           <p id="pitch"></p>
-          <div class="hero-actions"><a class="button primary" href="#lab-map"><span aria-hidden="true" class="tiny-map"></span>Explore the lab</a><span id="resume"></span></div>
+          <p class="availability" id="availability"></p>
+          <div class="hero-actions"><a class="button primary" href="#projects"><span aria-hidden="true" class="tiny-map"></span>Explore my projects</a><span id="resume"></span></div>
         </div>
         <figure class="bench" id="workbench">
           <div class="bench-display">
@@ -66,6 +78,18 @@
         </figure>
       </section>
       <div class="facts-band"><div class="wrap facts" id="facts" aria-label="Lab facts"></div></div>
+      <section class="wrap section" id="projects" aria-labelledby="projects-heading">
+        <div class="section-head"><div><p class="kicker"><i></i>Field notes</p><h2 id="projects-heading">Project index</h2></div>
+          <label class="select-label">Status <select id="status-filter"><option>All statuses</option><option>Done</option><option>In progress</option><option>Planned</option></select></label>
+        </div>
+        <div id="active-skill"></div>
+        <div class="project-list" id="project-list" role="group" aria-label="Hands-on projects"></div>
+        <details class="next-up" id="next-up">
+          <summary>Next up <span id="next-count"></span></summary>
+          <ul id="next-list"></ul>
+        </details>
+        <p id="no-projects" hidden>No projects match these filters. <button type="button" data-action="reset">Clear filters</button></p>
+      </section>
       <section class="wrap explorer section" id="lab-map" aria-labelledby="map-heading">
         <div class="section-head"><div><p class="kicker"><i></i>Lab architecture</p><h2 id="map-heading">Network explorer</h2></div>
           <div class="segmented" role="group" aria-label="Architecture view"><button id="built" aria-pressed="true">Built so far</button><button id="planned" aria-pressed="false">Planned architecture</button></div>
@@ -93,14 +117,6 @@
             <a href="#project/soc" class="text-link">Read Mini-SOC notes</a>
           </div>
         </div>
-      </section>
-      <section class="wrap section" id="projects" aria-labelledby="projects-heading">
-        <div class="section-head"><div><p class="kicker"><i></i>Field notes</p><h2 id="projects-heading">Project index</h2></div>
-          <label class="select-label">Status <select id="status-filter"><option>All statuses</option><option>Done</option><option>In progress</option><option>Planned</option></select></label>
-        </div>
-        <div id="active-skill"></div>
-        <fieldset class="shelf-picker" id="shelf-picker"><legend class="sr">Project shelf</legend></fieldset>
-        <div class="project-list" id="project-list" role="group" aria-label="Projects"></div>
       </section>
       <section class="road-band" aria-labelledby="road-title"><div class="wrap section" id="roadmap">
         <div class="section-head road-head">

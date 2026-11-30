@@ -11,7 +11,7 @@ let plan = false;
 let machine = "gateway";
 let route = "";
 let skill = "";
-let shelf = LAB.shelves[0].id;
+const homeTitle = document.title;
 let drawShelfModels;
 let returnLink = null;
 let indexRequest = "";
@@ -73,6 +73,7 @@ function setupProfile() {
   const photo = localAsset(profile.photo);
   $("byline-name").textContent = profile.name + " / " + profile.nickname;
   $("pitch").textContent = profile.pitch;
+  $("availability").textContent = profile.availability;
   if (github) $("header-github").href = github;
   else $("header-github").removeAttribute("href");
   $("header-github").innerHTML = icon("github", 18) + '<span class="github-label">GitHub</span>';
@@ -81,18 +82,10 @@ function setupProfile() {
   $("about-title").textContent = profile.name;
   $("portrait").innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(profile.name)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
   $("about-copy").innerHTML = profile.about.map(s => `<p>${esc(s)}</p>`).join("");
-  $("contact-links").innerHTML = (github ? `<a href="${esc(github)}">${icon("github",18)}github.com/jsaraza</a>` : "") + [["Email",emailLink(profile.email)],["LinkedIn",httpsLink(profile.linkedIn)]].map(([label,url]) => url ? `<a href="${esc(url)}">${label}</a>` : `<span>${label} <small>Placeholder</small></span>`).join("");
+  $("contact-links").innerHTML = (github ? `<a href="${esc(github)}">${icon("github",18)}github.com/jsaraza</a>` : "") + [[profile.email || "Email",emailLink(profile.email)],["LinkedIn",httpsLink(profile.linkedIn)]].map(([label,url]) => url ? `<a href="${esc(url)}">${esc(label)}</a>` : `<span>${esc(label)} <small>Placeholder</small></span>`).join("");
   $("skill-list").innerHTML = LAB.skillGroups.map(([label,values]) => `<div class="skill-row"><h3>${esc(label)}</h3><div>${values.map(s => `<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div></div>`).join("");
 }
-function setupShelves() {
-  const picker = $("shelf-picker");
-  picker.insertAdjacentHTML("beforeend", LAB.shelves.map(s => `<label class="shelf-tab">
-    <input type="radio" name="shelf" value="${esc(s.id)}" aria-controls="project-list">
-    <span>${esc(s.label)} <small></small></span></label>`).join(""));
-  picker.addEventListener("change", event => {
-    shelf = event.target.value;
-    projects(true);
-  });
+function setupProjectModels() {
   // Keep the illustrations off the initial load path and out of direct case links.
   function loadModels() {
     const script = document.createElement("script");
@@ -112,38 +105,29 @@ function setupShelves() {
 
 function projects(announce = false) {
   const status = $("status-filter").value;
-  const groups = new Map(LAB.shelves.map(s => [s.id, []]));
-  for (const p of LAB.projects) {
-    if ((skill && !p.skills.includes(skill)) || (status !== "All statuses" && p.status !== status)) continue;
-    const group = groups.get(p.shelf) || groups.get(LAB.shelves[0].id);
-    if (p.indexFirst) group.unshift(p);
-    else group.push(p);
-  }
-  if (!groups.get(shelf).length) shelf = LAB.shelves.find(s => groups.get(s.id).length)?.id || LAB.shelves[0].id;
-  for (const input of $("shelf-picker").querySelectorAll("input")) {
-    const count = groups.get(input.value).length;
-    input.checked = input.value === shelf;
-    input.disabled = !count;
-    const tab = input.parentElement;
-    tab.querySelector("small").textContent = count;
-    input.setAttribute("aria-label", tab.textContent.trim() + (count === 1 ? " project" : " projects"));
-  }
-  const rows = groups.get(shelf);
-  const label = LAB.shelves.find(s => s.id === shelf).label;
+  const matches = LAB.projects.filter(p => (!skill || p.skills.includes(skill)) &&
+    (status === "All statuses" || p.status === status));
+  const rows = matches.filter(p => p.status !== "Planned");
+  const planned = matches.filter(p => p.status === "Planned");
   $("active-skill").innerHTML = skill ? `<div class="filter-tag">Skill · ${esc(skill)} <a href="#projects" aria-label="Clear skill filter">Clear</a></div>` : "";
   const list = $("project-list");
-  list.setAttribute("aria-label", label + " projects");
-  const key = shelf + ":" + rows.map(p => p.id).join(",");
+  list.hidden = !rows.length;
+  const key = rows.map(p => p.id).join(",");
   if (list.dataset.selection !== key) {
     list.dataset.selection = key;
     list.style.setProperty("--slots", Math.max(1, Math.min(4, rows.length)));
-    list.innerHTML = rows.length ? rows.map(p => `<a class="project-row" href="#project/${esc(p.id)}">
+    list.innerHTML = rows.map(p => `<a class="project-row" href="#project/${esc(p.id)}">
       <span class="model-bay" aria-hidden="true"><svg viewBox="0 0 148 100" data-model="${esc(p.id)}" focusable="false"></svg></span><span class="shelf-label"><strong>${esc(p.indexTitle || p.title)}</strong>
-      <span class="shelf-state">${badge(p.status)}${p.status === "In progress" && p.indexNote ? `<small>· ${esc(p.indexNote)}</small>` : ""}</span></span></a>`).join("") :
-      `<p class="shelf-empty">No projects match these filters. <button data-action="reset">Clear filters</button></p>`;
+      <span class="shelf-state">${badge(p.status)}${p.status === "In progress" && p.indexNote ? `<small>· ${esc(p.indexNote)}</small>` : ""}</span>${p.indexSummary ? `<span class="index-summary">${esc(p.indexSummary)}</span>` : ""}</span></a>`).join("");
     drawShelfModels?.(list);
   }
-  if (announce) $("announcement").textContent = label + ", " + rows.length + (rows.length === 1 ? " project" : " projects");
+  const next = $("next-up");
+  next.hidden = !planned.length;
+  if (planned.length && !rows.length) next.open = true;
+  $("next-count").textContent = planned.length + " planned";
+  $("next-list").innerHTML = planned.map(p => `<li><a class="next-link" href="#project/${esc(p.id)}">${esc(p.indexTitle || p.title)}</a></li>`).join("");
+  $("no-projects").hidden = matches.length > 0;
+  if (announce) $("announcement").textContent = rows.length + " hands-on and " + planned.length + " planned projects";
 }
 const roadStops = LAB.roadmap.map(item => {
   const project = projectById.get(item.project);
@@ -304,7 +288,7 @@ function architecture() {
 function socContent() {
   const i=LAB.incident, m=LAB.measurement;
   return `<h2>Network architecture</h2>${architecture()}
-    <h2>Phase tracker</h2><ol class="phases">${LAB.phases.map(([n,title,s,desc])=>`<li><span class="code">${n==="—"?"Prep":"Phase "+esc(n)}</span><div><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>${badge(s)}</li>`).join("")}</ol>
+    <h2>Phase tracker</h2><ol class="phases">${LAB.phases.map(([n,title,s,desc])=>`<li><span class="code">${"Phase "+esc(n)}</span><div><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>${badge(s)}</li>`).join("")}</ol>
     <h2>Planned detections</h2><p>${esc(LAB.detectionPlan)}</p><div class="detection-list">${LAB.detections.map(([n,title,logic,attack])=>`<details><summary><span class="code">${esc(n)}</span>${esc(title)}</summary><p>${esc(logic)}</p><p class="mono">MITRE ATT&amp;CK · ${esc(attack)}</p></details>`).join("")}</div>
     <h2>${esc(i.title)}</h2><p>${esc(i.summary)}</p><ol>${i.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><dl class="incident-metrics">${i.metrics.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     <h2>Measuring on public data</h2><p>${esc(m.plan)}</p><table class="metrics"><caption>Planned detection evaluation</caption><thead><tr><th scope="col">Metric</th><th scope="col">Before tuning</th><th scope="col">After tuning</th></tr></thead><tbody>${m.metrics.map(([k,before,after])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(before)}</td><td>${esc(after)}</td></tr>`).join("")}</tbody></table>
@@ -328,6 +312,19 @@ function casePlate(project) {
     </svg>
   </figure>`;
 }
+function labEvidence(project) {
+  if (!project.evidence?.length) return "";
+  const figures = project.evidence.map(item => {
+    const image = localAsset(item.image);
+    if (!image) return "";
+    const source = httpsLink(item.source);
+    return `<figure><a class="evidence-image" href="${esc(image)}" aria-label="Open screenshot of ${esc(item.title)}">
+      <img src="${esc(image)}" width="${esc(item.width)}" height="${esc(item.height)}" loading="lazy" decoding="async" alt="${esc(item.caption)}"></a>
+      <figcaption><strong>${esc(item.title)}</strong><p>${esc(item.caption)}</p>
+      ${source ? `<a href="${esc(source)}">${esc(item.sourceLabel)}</a>` : ""}</figcaption></figure>`;
+  }).join("");
+  return `<section class="lab-evidence" aria-labelledby="evidence-heading"><h2 id="evidence-heading">Lab evidence</h2><div>${figures}</div></section>`;
+}
 function showCase(p) {
   const repo = httpsLink(p.repo);
   const origin = returnLink?.hash.startsWith("#node/") && machineById.get(returnLink.hash.slice(6));
@@ -336,9 +333,9 @@ function showCase(p) {
   const article = $("case");
   article.hidden = false;
   const sections = p.sections.map(([title,items]) => `<section><h2>${esc(title)}</h2>${items.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`).join("");
-  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header${p.diagram ? " case-spread" : ""}"><div class="case-copy"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</div>${casePlate(p)}</header><div class="case-body">${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
+  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header${p.diagram ? " case-spread" : ""}"><div class="case-copy"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</div>${casePlate(p)}</header><div class="case-body">${labEvidence(p)}${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
   if (p.id === "soc") positionNodes(article.querySelector(".static-graph"), true);
-  document.title = p.title+" — Patch Panel";
+  document.title = profile.name+" — "+p.title;
   window.scrollTo(0,0);
   $("case-title").focus({preventScroll:true});
 }
@@ -441,7 +438,7 @@ function routePage(initial = false) {
   }
   $("case").hidden = true;
   $("home").hidden = false;
-  document.title="Patch Panel — Jaime Saraza’s home lab";
+  document.title=homeTitle;
   if(page === "node" && machineById.has(key)) {
     if(!(key in positions.built)) plan=true;
     machine=key;
@@ -473,7 +470,7 @@ function routePage(initial = false) {
   }
   if((wasCase || wasOpening) && returnLink && location.hash===returnLink.hash) {
     const el = returnLink.projectHash
-      ? Array.from($("project-list").querySelectorAll(".project-row")).find(link => link.hash === returnLink.projectHash)
+      ? Array.from($("projects").querySelectorAll(".project-row, .next-link")).find(link => link.hash === returnLink.projectHash)
       : returnLink.nodeId ? $(returnLink.nodeId) : document.querySelector(returnLink.selector);
     if(el) {el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});}
   }
@@ -518,7 +515,7 @@ document.addEventListener("click", e => {
       returnLink={hash:"#roadmap",selector:selector+' a[href="'+CSS.escape(a.hash)+'"]',label:"roadmap"};
     }
     else if (a.id==="crt-link") returnLink={hash:"#top",selector:"#crt-link",label:"the workbench"};
-    else if (indexRequest && skill) returnLink={hash:"#skill/"+encodeURIComponent(skill),projectHash:a.hash,label:"filtered project index"};
+    else if (a.closest("#projects") && skill) returnLink={hash:"#skill/"+encodeURIComponent(skill),projectHash:a.hash,label:"filtered project index"};
     else returnLink={hash:"#projects",projectHash:a.hash,label:"project index"};
   }
   if(a.hash===location.hash) {e.preventDefault();routePage();}
@@ -527,7 +524,7 @@ phone.addEventListener("change",moveInspector);
 window.addEventListener("hashchange",()=>routePage());
 setupProfile();
 roadmap();
-setupShelves();
+setupProjectModels();
 projects();
 $("legend").innerHTML=statuses.map(badge).join("");
 drawMap();

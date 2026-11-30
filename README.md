@@ -16,7 +16,7 @@ LAB.phases stores individual Mini-SOC phase states. Machines tied to a phase inh
 
 The workbench CRT cycles between the lab map, the DNS repair and the planned Windows log route. Its dial and links use LAB.workbench. Route markers use the from and to machine IDs in LAB.routes.
 
-The project index has three illustrated shelves. Edit a project's shelf and indexTitle in data.js to place it or change its short label. The case file keeps its full title and plain-English summary. Each shelf count reflects the active status and skill filters. The drawings load on demand from shelf-models.js. Only the selected shelf's SVGs are rendered. Reduced motion keeps them still.
+The project index shows completed and in-progress work first. Planned entries share one Next up list. Updating a status in data.js moves the entry automatically. Edit indexSummary to describe concrete work. Project evidence uses local, losslessly cropped screenshots with links to the original capture or change record. The contact section and résumé link read LAB.profile. The social preview image and its metadata are served from the site itself.
 
 Selecting a project from a shelf feeds a full-screen punch card through the reader. Each column on the card encodes one UTF-8 byte of the project's title. The code, status and title come from the same project record. Escape skips the motion. Reduced motion and direct links open the notes immediately.
 

@@ -71,15 +71,27 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
         await page.locator("#project-list").scrollIntoViewIfNeeded();
         await page.locator(".project-row .model-part").first().waitFor();
         const files = new Set();
-        for (const shelf of ["core", "cloud", "hardware"]) {
-          await page.locator(`#shelf-picker input[value="${shelf}"]`).check();
-          const links = await page.locator(".project-row").evaluateAll(items => items.map(el => el.hash));
+        assert.deepEqual(await page.locator(".project-row").evaluateAll(items => items.map(el => el.hash)), ["#project/ad","#project/tickets","#project/soc"]);
+        assert.equal(await page.locator("#next-up").evaluate(el => el.open), false);
+        assert.equal(await page.locator(".next-link").count(), 7);
+        for (const selector of [".project-row", ".next-link"]) {
+          if (selector === ".next-link") await page.locator("#next-up summary").press("Enter");
+          const links = await page.locator(selector).evaluateAll(items => items.map(el => el.hash));
           for (const hash of links) {
-            const entry = page.locator(`.project-row[href="${hash}"]`);
+            const entry = page.locator(`${selector}[href="${hash}"]`);
             await entry.press("Enter");
             await page.locator("#case-title").waitFor();
             assert.ok((await page.locator(".case-intro").innerText()).length > 0);
+            const expectedEvidence = {"#project/ad":2, "#project/tickets":2, "#project/soc":1};
+            const images = page.locator(".lab-evidence img");
+            assert.equal(await images.count(), expectedEvidence[hash] || 0);
+            for (const image of await images.all()) {
+              await image.scrollIntoViewIfNeeded();
+              await image.evaluate(el => el.decode());
+            }
             if (hash === "#project/soc") {
+              assert.deepEqual(await page.locator(".phases .code").allTextContents(),
+                ["0","1","2","3","4","5","5b","5c","6","7"].map(n => "Phase " + n));
               assert.equal(await page.locator(".static-graph .node-slot").count(), 5);
               assert.equal(await page.locator('.static-graph [data-machine="dc"]').evaluate(el => el.style.getPropertyValue("--x")), "17%");
             } else {
@@ -101,6 +113,15 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
           }
         }
         assert.equal(files.size, 10);
+        await page.locator("#status-filter").selectOption("Planned");
+        assert.equal(await page.locator("#project-list").isHidden(), true);
+        assert.equal(await page.locator("#next-up").evaluate(el => el.open), true);
+        await page.locator("#status-filter").selectOption("Done");
+        assert.equal(await page.locator("#next-up").isHidden(), true);
+        assert.equal(await page.locator(".project-row").count(), 1);
+        assert.equal(await page.title(), "Jaime Saraza — IT Support & Security Home Lab");
+        assert.equal(await page.locator(".resume").getAttribute("href"), base + "assets/jaime-saraza-resume.pdf");
+        assert.equal(await page.locator("#contact-links a", {hasText:"jms40@sfu.ca"}).getAttribute("href"), "mailto:jms40@sfu.ca");
         assert.equal(new Set(drawings.map(r => r.url())).size, 9);
         assert.ok(drawings.every(r => r.ok()));
         assert.ok(await page.locator("#workbench img").evaluate(el => el.complete && el.naturalWidth > 0));

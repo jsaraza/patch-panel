@@ -2,8 +2,10 @@
 const LAB = {
   profile: {
     name: "Jaime Saraza", nickname: "Jamie",
-    pitch: "I built a help desk lab. Now I’m turning it into a security operations centre.",
-    github: "https://github.com/jsaraza", resume: "", linkedIn: "", email: "", photo: "",
+    pitch: "I built an Active Directory lab and documented 10 help desk tickets. Now I’m turning it into a security operations centre.",
+    availability: "Looking for an 8-month IT or security co-op starting January 2027.",
+    github: "https://github.com/jsaraza", resume: "assets/jaime-saraza-resume.pdf",
+    linkedIn: "https://www.linkedin.com/in/jaime-saraza000/", email: "jms40@sfu.ca", photo: "",
     about: [
       "I’m Jaime (Jamie) Saraza, a Computing Science BSc student at Simon Fraser University, close to graduating and currently working in commission sales and part-time café work.",
       "I’m moving from IT help desk work toward a Tier 1 SOC role, with a longer-term interest in GRC and managed IT services.",
@@ -12,19 +14,14 @@ const LAB = {
     ]
   },
   facts: [
-    ["1", "AD domain", "network"],
+    ["3 → 10", "Lockout threshold under change control", "file"],
     ["10", "Documented tickets", "file"],
     ["Top 50", "SANS Cyber Quest CTF", "flag"]
-  ],
-  shelves: [
-    {id:"core", label:"Core lab"},
-    {id:"cloud", label:"Cloud"},
-    {id:"hardware", label:"Hardware"}
   ],
   projects: [
     {
       id: "ad", code: "P01", title: "Active Directory Help Desk Lab", status: "Done",
-      shelf: "core", indexTitle: "Active Directory lab",
+      indexTitle: "Active Directory lab",
       repo: "https://github.com/jsaraza/ad-help-desk-labs",
       diagram: {
         title: "The isolated domain",
@@ -32,6 +29,15 @@ const LAB = {
         labels: [[95, 206, "AD-DC01"], [240, 212, "adlab-net"], [379, 206, "AD-CL01"]],
         description: "Inside VirtualBox, the Windows 10 client (.20) uses the Windows Server domain controller (.10) for DNS on adlab.local. Both have static addresses on 192.168.10.0/24."
       },
+      indexSummary: "Documented 10 tickets, from onboarding to access revocation.",
+      evidence: [
+        { image: "assets/evidence-ad-tree.webp", width: 833, height: 316, title: "Account offboarding",
+          caption: "Active Directory Users and Computers shows a lab account in the Disabled Users OU, marked as retained for audit.",
+          source: "https://github.com/jsaraza/ad-help-desk-labs/blob/5afc690dd8355eee9d4e05ee28fcc5fbfacc4559/Screenshots/ticket-005-terminated-user-in-disabled-ou.png", sourceLabel: "Original screenshot" },
+        { image: "assets/evidence-ad-access.webp", width: 523, height: 196, title: "SalesShare permission check",
+          caption: "Windows denies a lab user outside the Sales group access to the restricted share.",
+          source: "https://github.com/jsaraza/ad-help-desk-labs/blob/5afc690dd8355eee9d4e05ee28fcc5fbfacc4559/Screenshots/ticket-009-salesshare-access-denied-mlee.png", sourceLabel: "Original screenshot" }
+      ],
       summary: "I built a small company network inside my laptop and worked through the everyday tickets a help desk handles.",
       sections: [
         ["Inside the laptop", [
@@ -50,32 +56,47 @@ const LAB = {
     },
     {
       id: "tickets", code: "P02", title: "IT Support Ticket Portfolio", status: "In progress", note: "Partly complete · paused",
-      shelf: "core", indexTitle: "Support tickets", indexNote: "Paused",
+      indexTitle: "Support tickets", indexNote: "Paused",
       repo: "https://github.com/jsaraza/it-support-ticket-portfolio",
       diagram: {
         title: "From ticket to handoff",
         scope: "Planned workflow",
         labels: [[72, 190, "Ticket intake"], [228, 190, "Priority & SLA"], [398, 190, "Escalation"]],
-        description: "I plan to document ticket handling with two triage trees, P1–P4 service levels and an escalation matrix. The portfolio is partly complete and paused."
+        description: "I documented P1–P4 service levels and an escalation matrix. Two triage decision trees are part of the planned scope."
       },
-      summary: "I’m taking the help desk lab further with the processes an IT team uses for service levels, escalation and change control.",
+      indexSummary: "Raised the domain lockout threshold from 3 to 10 under CR-001.",
+      evidence: [
+        { image: "assets/evidence-threshold-before.webp", width: 557, height: 213, title: "Before CR-001",
+          caption: "The client reports a domain lockout threshold of 3 attempts and a 30-minute lockout duration.",
+          source: "https://github.com/jsaraza/it-support-ticket-portfolio/blob/3c94f21e019517fb3bbc25fe5f6692a5da90b0d6/screenshots/a2/cr-001-before-net-accounts.png", sourceLabel: "Original screenshot" },
+        { image: "assets/evidence-threshold-after.webp", width: 560, height: 194, title: "After CR-001",
+          caption: "The same domain policy check returns 10 attempts. The duration and observation window are still 30 minutes.",
+          source: "https://github.com/jsaraza/it-support-ticket-portfolio/blob/3c94f21e019517fb3bbc25fe5f6692a5da90b0d6/screenshots/a2/cr-001-after-net-accounts.png", sourceLabel: "Original screenshot" }
+      ],
+      summary: "I audited the lab assets, defined support priorities and changed the domain lockout threshold through a documented change request.",
       sections: [["Scope and pause", [
         "I paused this project partway to start the security projects sooner.",
         "The planned lab upgrades include an asset register, a change request template, a DHCP scope, Windows Server Backup, AD PowerShell work and a Microsoft 365 / Entra trial tenant.",
-        "I plan to define P1–P4 service levels, an escalation matrix and two triage decision trees. The scope is 12 tickets, most reproduced in the lab or M365 and the rest clearly labelled as scenarios."]]],
+        "I defined P1–P4 service levels and an escalation matrix. The full plan covers 12 tickets across lab work, Microsoft 365 and clearly labelled scenarios."]]],
       skills: ["ITSM","SLAs","Escalation","Change management","Microsoft 365 / Entra ID","PowerShell"]
     },
     {
       id: "soc", code: "P03a", title: "Mini-SOC Home Lab", status: "In progress", note: "Main current project",
-      shelf: "core", indexTitle: "Mini-SOC home lab", indexFirst: true,
+      indexTitle: "Mini-SOC home lab",
       repo: "https://github.com/jsaraza/mini-soc-home-lab",
-      summary: "I’m turning my Active Directory lab into a small security operations centre. I’m building the gateway first. I will then collect logs, write detections, measure them on public data and investigate a simulated incident on my own machines.",
+      indexSummary: "Installed the pfSense gateway and verified client internet access and DNS.",
+      evidence: [
+        { image: "assets/evidence-firewall.webp", width: 704, height: 67, title: "Gateway LAN configured",
+          caption: "The pfSense console confirms the lab LAN address was set to 192.168.10.1/24.",
+          source: "https://github.com/jsaraza/mini-soc-home-lab/blob/4476268b96f0bf656f2d8980ca4caca13e909c2e/docs/change-requests/CR-003-pfsense-gateway.md", sourceLabel: "Gateway change request" }
+      ],
+      summary: "I installed pfSense as the gateway for my Active Directory lab and verified internet access and DNS from the client. I will then collect logs, write detections, measure them on public data and investigate a simulated incident on my own machines.",
       sections: [],
       skills: ["Splunk / SPL","SIEM","Sysmon","Windows event logs","pfSense","Firewall rules","EDR / LimaCharlie","MITRE ATT&CK","Detection engineering","Incident response","PowerShell","Ubuntu Server / ufw","Change management"]
     },
     {
       id: "grc", code: "P03b", title: "GRC iteration", status: "Planned",
-      shelf: "core", indexTitle: "GRC review",
+      indexTitle: "GRC review",
       diagram: {
         title: "Mapping controls to evidence",
         labels: [[76, 193, "Lab evidence"], [229, 193, "CIS controls"], [393, 193, "Risk register"]],
@@ -92,7 +113,7 @@ const LAB = {
     },
     {
       id: "lambda", code: "P04", title: "Python Alerting with AWS Lambda", status: "Planned",
-      shelf: "cloud", indexTitle: "Lambda alerting",
+      indexTitle: "Lambda alerting",
       diagram: {
         title: "How an alert reaches an analyst",
         labels: [[77, 181, "Security alert"], [234, 191, "AWS Lambda"], [393, 181, "Analyst"]],
@@ -104,7 +125,7 @@ const LAB = {
     },
     {
       id: "cloudtrail", code: "P05", title: "AWS CloudTrail IAM Detections", status: "Planned",
-      shelf: "cloud", indexTitle: "CloudTrail detections",
+      indexTitle: "CloudTrail detections",
       diagram: {
         title: "Tracing a cloud identity change",
         labels: [[78, 53, "New access key"], [78, 202, "IAM changes"], [234, 191, "CloudTrail"], [391, 191, "Detections"]],
@@ -116,7 +137,7 @@ const LAB = {
     },
     {
       id: "hardware", code: "HW", title: "Arduino & ESP32 security projects", status: "Planned",
-      shelf: "hardware", indexTitle: "Arduino & ESP32",
+      indexTitle: "Arduino & ESP32",
       diagram: {
         title: "From the room to the SIEM",
         labels: [[82, 39, "Door / motion"], [79, 213, "Temperature"], [233, 190, "ESP32"], [395, 47, "Splunk"], [395, 192, "Alert light"]],
@@ -133,7 +154,7 @@ const LAB = {
     },
     {
       id: "pi", code: "PI", title: "Raspberry Pi projects", status: "Planned",
-      shelf: "hardware", indexTitle: "Raspberry Pi projects",
+      indexTitle: "Raspberry Pi projects",
       diagram: {
         title: "Four Raspberry Pi builds",
         labels: [[70, 34, "Pi-hole"], [74, 214, "OpenCanary"], [238, 188, "Raspberry Pi"], [407, 33, "TV dashboard"], [399, 213, "Speaker"]],
@@ -150,7 +171,7 @@ const LAB = {
     },
     {
       id: "monitor", code: "NSM", title: "Network monitoring", status: "Planned",
-      shelf: "hardware", indexTitle: "Network monitoring",
+      indexTitle: "Network monitoring",
       diagram: {
         title: "Where the traffic copy goes",
         labels: [[72, 95, "Lab traffic"], [198, 44, "Managed switch"], [376, 216, "Network sensor"]],
@@ -162,7 +183,7 @@ const LAB = {
     },
     {
       id: "server", code: "SRV", title: "Home server & gaming PC", status: "Planned", note: "Saving for the build",
-      shelf: "hardware", indexTitle: "Home server",
+      indexTitle: "Home server",
       diagram: {
         title: "Inside the server build",
         labels: [[84, 35, "Ryzen 7 5700X"], [99, 224, "32 GB DDR4"], [246, 221, "Home server"], [397, 63, "1 TB NVMe"]],
@@ -220,13 +241,12 @@ const LAB = {
     ["0","Prep","Done","VM snapshots, Splunk Developer licence, desktop virtualisation enabled, new SSD installed and bridged-networking test passed."],
     ["1","pfSense gateway · CR-003","In progress","Firewall installed, client gateway set, internet and DNS verified. Firewall rules and write-up still to finish."],
     ["2","Logging foundation","Planned","Audit policy GPO for logon, Kerberos, account and group changes, process creation with command lines, and PowerShell script block logging. Add Sysmon with a community configuration."],
-    ["4","EDR sensors","Planned","Install LimaCharlie on both Windows machines and write one rule for encoded PowerShell."],
-    ["—","Detection prep","Planned","Write plain-English logic and safe test plans for each detection."],
     ["3","Splunk on Ubuntu","Planned","Set up the VM, forwarders, firewall log ingestion and add-ons."],
-    ["5","Five detections","Planned","Test and document the five core detections."],
-    ["6","Investigation INC-001","Planned","Investigate a simulation on my own lab machines from first alert through containment."],
+    ["4","EDR sensors","Planned","Install LimaCharlie on both Windows machines and write one rule for encoded PowerShell."],
+    ["5","Five detections","Planned","First, write plain-English logic and safe test plans for each detection. Then test and document the five core detections."],
     ["5b","Measure on public data","Planned","Evaluate detections on public security events before and after tuning."],
     ["5c","Metrics dashboard","Planned","Present detection results in a dashboard."],
+    ["6","Investigation INC-001","Planned","Investigate a simulation on my own lab machines from first alert through containment."],
     ["7","Package and publish","Planned","Package the work and publish the lab documentation."]
   ],
   detections: [
