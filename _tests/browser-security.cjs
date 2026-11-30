@@ -50,6 +50,11 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
         reducedMotion: mobile ? "reduce" : "no-preference"
       });
       try {
+        const drawings = [];
+        page.on("response", response => {
+          if (new URL(response.url()).pathname.includes("/assets/case-")) drawings.push(response);
+        });
+        assert.equal(await page.locator(".plate-art image").count(), 0);
         const initialTheme = await page.locator("html").getAttribute("data-theme");
         await page.locator("#theme-toggle").click();
         assert.notEqual(await page.locator("html").getAttribute("data-theme"), initialTheme);
@@ -77,6 +82,18 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
             if (hash === "#project/soc") {
               assert.equal(await page.locator(".static-graph .node-slot").count(), 5);
               assert.equal(await page.locator('.static-graph [data-machine="dc"]').evaluate(el => el.style.getPropertyValue("--x")), "17%");
+            } else {
+              const project = hash.split("/")[1];
+              const image = page.locator(".plate-art image");
+              assert.equal(await image.getAttribute("href"), `assets/case-${project}.svg`);
+              const labelsFit = await page.locator(".plate-art text").evaluateAll(labels =>
+                labels.length >= 3 && labels.every(el => {
+                  const box = el.getBBox();
+                  return box.width > 0 && box.x >= 0 && box.x + box.width <= 480;
+                }));
+              assert.ok(labelsFit, `Diagram labels must fit on ${project}`);
+              assert.ok(await page.locator(".case-plate figcaption p").innerText());
+              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
             }
             await page.locator(".case-end a").click();
             await page.waitForFunction(h => document.activeElement.hash === h, hash);
@@ -84,6 +101,8 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
           }
         }
         assert.equal(files.size, 10);
+        assert.equal(new Set(drawings.map(r => r.url())).size, 9);
+        assert.ok(drawings.every(r => r.ok()));
         assert.ok(await page.locator("#workbench img").evaluate(el => el.complete && el.naturalWidth > 0));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(await page.evaluate(() => window.policyEvents), []);

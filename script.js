@@ -311,6 +311,23 @@ function socContent() {
     <h2>PowerShell learning track</h2><p>${esc(LAB.scriptPlan)}</p><ol>${LAB.scripts.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
     <a class="text-link" href="#project/grc">Explore the planned GRC iteration</a>`;
 }
+function casePlate(project) {
+  const diagram = project.diagram;
+  if (!diagram) return "";
+  const labels = diagram.labels.map(([x, y, label]) =>
+    `<text x="${esc(x)}" y="${esc(y)}" text-anchor="middle">${esc(label)}</text>`
+  ).join("");
+  return `<figure class="case-plate" aria-labelledby="plate-title">
+    <figcaption>
+      <div class="plate-heading"><strong id="plate-title">${esc(diagram.title)}</strong><span>${esc(diagram.scope || project.status)}</span></div>
+      <p>${esc(diagram.description)}</p>
+    </figcaption>
+    <svg class="plate-art" viewBox="0 0 480 240" role="img" aria-label="${esc(diagram.labels.map(parts => parts[2]).join(", "))}">
+      <image href="assets/case-${esc(encodeURIComponent(project.id))}.svg" width="480" height="240"/>
+      ${labels}
+    </svg>
+  </figure>`;
+}
 function showCase(p) {
   const repo = httpsLink(p.repo);
   const origin = returnLink?.hash.startsWith("#node/") && machineById.get(returnLink.hash.slice(6));
@@ -319,7 +336,7 @@ function showCase(p) {
   const article = $("case");
   article.hidden = false;
   const sections = p.sections.map(([title,items]) => `<section><h2>${esc(title)}</h2>${items.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`).join("");
-  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</header><div class="case-body">${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
+  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header${p.diagram ? " case-spread" : ""}"><div class="case-copy"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</div>${casePlate(p)}</header><div class="case-body">${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
   if (p.id === "soc") positionNodes(article.querySelector(".static-graph"), true);
   document.title = p.title+" — Patch Panel";
   window.scrollTo(0,0);

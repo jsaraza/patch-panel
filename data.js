@@ -26,6 +26,12 @@ const LAB = {
       id: "ad", code: "P01", title: "Active Directory Help Desk Lab", status: "Done",
       shelf: "core", indexTitle: "Active Directory lab",
       repo: "https://github.com/jsaraza/ad-help-desk-labs",
+      diagram: {
+        title: "The isolated domain",
+        scope: "As built",
+        labels: [[95, 206, "AD-DC01"], [240, 212, "adlab-net"], [379, 206, "AD-CL01"]],
+        description: "Inside VirtualBox, the Windows 10 client (.20) uses the Windows Server domain controller (.10) for DNS on adlab.local. Both have static addresses on 192.168.10.0/24."
+      },
       summary: "I built a small company network inside my laptop and worked through the everyday tickets a help desk handles.",
       sections: [
         ["Inside the laptop", [
@@ -46,6 +52,12 @@ const LAB = {
       id: "tickets", code: "P02", title: "IT Support Ticket Portfolio", status: "In progress", note: "Partly complete · paused",
       shelf: "core", indexTitle: "Support tickets", indexNote: "Paused",
       repo: "https://github.com/jsaraza/it-support-ticket-portfolio",
+      diagram: {
+        title: "From ticket to handoff",
+        scope: "Planned workflow",
+        labels: [[72, 190, "Ticket intake"], [228, 190, "Priority & SLA"], [398, 190, "Escalation"]],
+        description: "I plan to document ticket handling with two triage trees, P1–P4 service levels and an escalation matrix. The portfolio is partly complete and paused."
+      },
       summary: "I’m taking the help desk lab further with the processes an IT team uses for service levels, escalation and change control.",
       sections: [["Scope and pause", [
         "I paused this project partway to start the security projects sooner.",
@@ -64,6 +76,11 @@ const LAB = {
     {
       id: "grc", code: "P03b", title: "GRC iteration", status: "Planned",
       shelf: "core", indexTitle: "GRC review",
+      diagram: {
+        title: "Mapping controls to evidence",
+        labels: [[76, 193, "Lab evidence"], [229, 193, "CIS controls"], [393, 193, "Risk register"]],
+        description: "I will map the lab evidence and gaps against CIS Controls v8 IG1, then use likelihood and impact to assess risk."
+      },
       summary: "I will use the same lab to show which controls are in place, where the gaps are and how I handle risk.",
       sections: [["Planned governance work", [
         "Build a CIS Controls v8 IG1 matrix with evidence and gaps. Create a risk register with a likelihood × impact heat map.",
@@ -76,6 +93,11 @@ const LAB = {
     {
       id: "lambda", code: "P04", title: "Python Alerting with AWS Lambda", status: "Planned",
       shelf: "cloud", indexTitle: "Lambda alerting",
+      diagram: {
+        title: "How an alert reaches an analyst",
+        labels: [[77, 181, "Security alert"], [234, 191, "AWS Lambda"], [393, 181, "Analyst"]],
+        description: "The planned Python function will use a language model to summarise an alert and suggest next steps before sending it to an analyst."
+      },
       summary: "I will add context to security alerts and send them where an analyst will see them.",
       sections: [["Planned scope", ["I will run Python alerting in AWS Lambda and use an LLM to summarise what happened and suggest next steps."]]],
       skills: ["Python","AWS Lambda","Serverless","Alert enrichment","Automation"]
@@ -83,6 +105,11 @@ const LAB = {
     {
       id: "cloudtrail", code: "P05", title: "AWS CloudTrail IAM Detections", status: "Planned",
       shelf: "cloud", indexTitle: "CloudTrail detections",
+      diagram: {
+        title: "Tracing a cloud identity change",
+        labels: [[78, 53, "New access key"], [78, 202, "IAM changes"], [234, 191, "CloudTrail"], [391, 191, "Detections"]],
+        description: "CloudTrail records IAM activity. I will use those events to detect access-key creation and possible privilege escalation."
+      },
       summary: "I will look for suspicious identity activity in a cloud account, including new access keys and changes in permissions.",
       sections: [["Planned scope", ["I will build detections on AWS CloudTrail logs focused on identity and access management (IAM) activity."]]],
       skills: ["AWS","CloudTrail","IAM","Cloud detection"]
@@ -90,6 +117,11 @@ const LAB = {
     {
       id: "hardware", code: "HW", title: "Arduino & ESP32 security projects", status: "Planned",
       shelf: "hardware", indexTitle: "Arduino & ESP32",
+      diagram: {
+        title: "From the room to the SIEM",
+        labels: [[82, 39, "Door / motion"], [79, 213, "Temperature"], [233, 190, "ESP32"], [395, 47, "Splunk"], [395, 192, "Alert light"]],
+        description: "I will send door, motion and temperature readings from ESP32 sensors to Splunk. When a Splunk alert fires, the desk light will turn red."
+      },
       summary: "I will connect small electronics to my SIEM so I can investigate events from the physical world.",
       sections: [
         ["BadUSB detection · planned simulation", ["On my own lab client only, I will simulate keyboard input with an Arduino Pro Micro and a harmless command. I will look for device event 6416 with Plug and Play auditing, correlate it with PowerShell logs, write a Splunk detection and use Group Policy to restrict unknown USB devices. ATT&CK T1200, Hardware Additions."]],
@@ -102,6 +134,11 @@ const LAB = {
     {
       id: "pi", code: "PI", title: "Raspberry Pi projects", status: "Planned",
       shelf: "hardware", indexTitle: "Raspberry Pi projects",
+      diagram: {
+        title: "Four Raspberry Pi builds",
+        labels: [[70, 34, "Pi-hole"], [74, 214, "OpenCanary"], [238, 188, "Raspberry Pi"], [407, 33, "TV dashboard"], [399, 213, "Speaker"]],
+        description: "Pi-hole DNS logs and OpenCanary alerts will go to Splunk. The TV dashboard and speaker rebuild are two separate planned projects."
+      },
       summary: "I will use small computers for network visibility, a home dashboard and a rebuilt smart speaker.",
       sections: [
         ["Pi-hole", ["I will block ads and trackers across the network and forward the DNS logs to Splunk."]],
@@ -114,6 +151,11 @@ const LAB = {
     {
       id: "monitor", code: "NSM", title: "Network monitoring", status: "Planned",
       shelf: "hardware", indexTitle: "Network monitoring",
+      diagram: {
+        title: "Where the traffic copy goes",
+        labels: [[72, 95, "Lab traffic"], [198, 44, "Managed switch"], [376, 216, "Network sensor"]],
+        description: "The switch will forward lab traffic and send a copy through its mirror port to Zeek or Security Onion for inspection."
+      },
       summary: "I will give the lab a way to observe traffic crossing the network.",
       sections: [["Planned scope", ["I will mirror traffic from a managed switch into Zeek or Security Onion for network security monitoring."]]],
       skills: ["Port mirroring","Network monitoring","Zeek / Security Onion"]
@@ -121,6 +163,11 @@ const LAB = {
     {
       id: "server", code: "SRV", title: "Home server & gaming PC", status: "Planned", note: "Saving for the build",
       shelf: "hardware", indexTitle: "Home server",
+      diagram: {
+        title: "Inside the server build",
+        labels: [[84, 35, "Ryzen 7 5700X"], [99, 224, "32 GB DDR4"], [246, 221, "Home server"], [397, 63, "1 TB NVMe"]],
+        description: "The CPU, memory and storage will go into the home server. A GPU is planned later, along with a move to Proxmox for longer-running lab VMs."
+      },
       summary: "I’m saving for a machine that can host the lab for longer sessions and later run more virtual machines.",
       sections: [["Planned build", ["AMD Ryzen 7 5700X (8 cores), 32 GB DDR4 and 1 TB NVMe, with a GPU to be added later."]],
         ["Future virtualisation", ["I will grow the lab into Proxmox with multiple VMs, a Kali Linux lab machine and a malware analysis sandbox."]]],

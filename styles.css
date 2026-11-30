@@ -201,6 +201,17 @@ footer{background:var(--foot);border-top:1px solid var(--rule)}
 .case h1{font-size:clamp(3.25rem,6.7vw,6rem);letter-spacing:-.035em;margin:1rem 0;max-width:19ch}
 .case-intro{font-size:1.3rem;max-width:66ch;line-height:1.45}
 .case .button{margin-top:1.2rem}
+.case-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(1.5rem,4vw,4.5rem);align-items:center}
+.case-plate{display:grid;min-width:0;border:1px solid var(--rule);background:var(--card)}
+.case-plate figcaption{display:contents}
+.plate-heading{grid-row:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem .9rem;padding:.75rem 1rem;border-bottom:1px solid var(--rule)}
+.plate-heading strong{font:600 clamp(1.35rem,2vw,1.85rem)/1.1 var(--display)}
+.plate-heading span{font:500 .85rem/1.4 var(--mono);color:var(--muted)}
+.plate-art{grid-row:2;width:100%;height:auto;aspect-ratio:2;display:block;background-color:#eeeddf;background-image:radial-gradient(circle,#bdbfaf .65px,transparent .95px);background-size:12px 12px}
+.plate-art text{font:600 20px var(--display);fill:#293b33;paint-order:stroke;stroke:#eeeddf;stroke-width:4px;stroke-linejoin:round}
+.case-plate figcaption p{grid-row:3;border-top:1px solid var(--rule);padding:.75rem 1rem;font:400 1rem/1.45 var(--text)}
+@media(max-width:480px){.plate-art text{font-size:24px}}
+@media(max-width:850px){.case-spread{grid-template-columns:minmax(0,1fr);gap:1.35rem}.case-plate{width:min(100%,42rem)}}
 .case-body{max-width:840px;margin-inline:auto}
 .case-body h2{font-size:clamp(2rem,3.25vw,2.8rem);margin:2.4rem 0 1rem}
 .case-body h3{font-size:1.4rem}
