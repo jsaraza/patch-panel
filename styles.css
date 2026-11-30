@@ -69,7 +69,9 @@ img,svg{display:block}
 .primary{background:var(--ink);color:var(--on-ink)}
 .primary:hover{background:var(--ink-hover)}
 .tiny-map{width:15px;height:15px;border:1px solid var(--action-line);position:relative;background:linear-gradient(90deg,transparent 45%,var(--action-line) 45% 54%,transparent 54%),linear-gradient(0deg,transparent 45%,var(--action-line) 45% 54%,transparent 54%)}
-.resume{display:inline-flex;align-items:center;gap:.45rem;font:500 .89rem var(--mono)}
+span.resume{display:inline-flex;align-items:center;gap:.45rem;font:500 .89rem var(--mono)}
+.button.resume{min-height:44px;background:var(--orange);color:#231b16;border-color:currentColor}
+.button.resume:hover{text-decoration:underline;text-underline-offset:3px}
 .resume small,#contact-links small{font:400 .75rem var(--mono);color:var(--muted);border-bottom:1px dashed var(--rule)}
 .bench{position:relative;isolation:isolate;padding:0 1.6%;width:100%;align-self:center}
 .bench:before,.bench:after{position:absolute;content:"";width:11px;height:11px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat,linear-gradient(var(--rule),var(--rule)) center/1px 100% no-repeat}

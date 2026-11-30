@@ -16,7 +16,7 @@ const LAB = {
   facts: [
     ["3 → 10", "Lockout threshold under change control", "file"],
     ["10", "Documented tickets", "file"],
-    ["Top 50", "SANS Cyber Quest CTF", "flag"]
+    ["Top 50", "Sans X RBC Cyber Quest CTF", "flag"]
   ],
   projects: [
     {

@@ -78,7 +78,7 @@ function setupProfile() {
   else $("header-github").removeAttribute("href");
   $("header-github").innerHTML = icon("github", 18) + '<span class="github-label">GitHub</span>';
   $("facts").innerHTML = LAB.facts.map(([value,label,symbol]) => `<div class="fact">${icon(symbol)}<strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join("");
-  $("resume").innerHTML = resume ? `<a href="${esc(resume)}" class="resume">${icon("file",16)}Résumé PDF</a>` : `<span class="resume">${icon("file",16)}Résumé <small>Pending</small></span>`;
+  $("resume").innerHTML = resume ? `<a href="${esc(resume)}" class="button resume">${icon("file",16)}View résumé (PDF)</a>` : `<span class="resume">${icon("file",16)}Résumé <small>Pending</small></span>`;
   $("about-title").textContent = profile.name;
   $("portrait").innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(profile.preferredName)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
   $("about-copy").innerHTML = profile.about.map(s => `<p>${esc(s)}</p>`).join("");
