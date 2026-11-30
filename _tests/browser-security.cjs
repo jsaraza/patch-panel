@@ -55,6 +55,9 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
           if (new URL(response.url()).pathname.includes("/assets/case-")) drawings.push(response);
         });
         assert.equal(await page.locator(".plate-art image").count(), 0);
+        assert.equal(await page.locator("#byline-name").textContent(), "Jim Saraza");
+        assert.equal(await page.locator("#about-title").textContent(), "Jaime Saraza");
+        assert.match(await page.locator("#about-copy").textContent(), /I go by Jim\./);
         const initialTheme = await page.locator("html").getAttribute("data-theme");
         await page.locator("#theme-toggle").click();
         assert.notEqual(await page.locator("html").getAttribute("data-theme"), initialTheme);
@@ -119,7 +122,7 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
         await page.locator("#status-filter").selectOption("Done");
         assert.equal(await page.locator("#next-up").isHidden(), true);
         assert.equal(await page.locator(".project-row").count(), 1);
-        assert.equal(await page.title(), "Jaime Saraza — IT Support & Security Home Lab");
+        assert.equal(await page.title(), "Jim Saraza — IT Support & Security Home Lab");
         assert.equal(await page.locator(".resume").getAttribute("href"), base + "assets/jaime-saraza-resume.pdf");
         assert.equal(await page.locator("#contact-links a", {hasText:"jms40@sfu.ca"}).getAttribute("href"), "mailto:jms40@sfu.ca");
         assert.equal(new Set(drawings.map(r => r.url())).size, 9);
@@ -147,10 +150,10 @@ test("browser enforces resource and referrer policies and validates editable lin
       assert.deepEqual(await page.evaluate(() => [
         httpsLink("https://github.com/jsaraza"), httpsLink("ftp://example.test/file"), httpsLink("javascript:"),
         localAsset("assets/photo.webp"), localAsset("https://other.test/photo.webp"), localAsset("data:,unused"),
-        emailLink("jamie+lab@example.test"), emailLink("jamie@example.test?subject=other")
+        emailLink("jim+lab@example.test"), emailLink("jim@example.test?subject=other")
       ]), [
         "https://github.com/jsaraza", "", "", base + "assets/photo.webp", "", "",
-        "mailto:jamie%2Blab@example.test", ""
+        "mailto:jim%2Blab@example.test", ""
       ]);
       // Negative checks use an inert script and a reserved test domain in this isolated fixture.
       await page.evaluate(() => {

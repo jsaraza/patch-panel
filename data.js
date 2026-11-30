@@ -1,13 +1,13 @@
 // Edit portfolio content here. Valid status values are Done, In progress and Planned.
 const LAB = {
   profile: {
-    name: "Jaime Saraza", nickname: "Jamie",
+    name: "Jaime Saraza", preferredName: "Jim Saraza",
     pitch: "I built an Active Directory lab and documented 10 help desk tickets. Now I’m turning it into a security operations centre.",
     availability: "Looking for an 8-month IT or security co-op starting January 2027.",
     github: "https://github.com/jsaraza", resume: "assets/jaime-saraza-resume.pdf",
     linkedIn: "https://www.linkedin.com/in/jaime-saraza000/", email: "jms40@sfu.ca", photo: "",
     about: [
-      "I’m Jaime (Jamie) Saraza, a Computing Science BSc student at Simon Fraser University, close to graduating and currently working in commission sales and part-time café work.",
+      "I go by Jim. I’m a Computing Science BSc student at Simon Fraser University, close to graduating and currently working in commission sales and part-time café work.",
       "I’m moving from IT help desk work toward a Tier 1 SOC role, with a longer-term interest in GRC and managed IT services.",
       "In October 2026, I placed in the Top 50 at my first CTF, the virtual SANS Cyber Quest blue-team competition, and was invited to its awards reception, with digital forensics and incident response my favourite part of the competition.",
       "I’m studying for CompTIA Security+, targeting early 2027."

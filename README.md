@@ -1,6 +1,6 @@
 # Patch Panel
 
-Jaime Saraza’s cybersecurity home lab portfolio. Static HTML, CSS and vanilla JavaScript. Fonts, the workbench illustration and the diagram assets are included. Open index.html in a browser to use it locally.
+Jim Saraza’s cybersecurity home lab portfolio. Static HTML, CSS and vanilla JavaScript. Fonts, the workbench illustration and the diagram assets are included. Open index.html in a browser to use it locally.
 
 ## Publish with GitHub Pages
 
@@ -38,6 +38,6 @@ The browser regression suite runs with Node.js, Playwright and Chromium in a dev
 
 ## Content and assets
 
-The first-person summaries are edited for length from Jamie’s brief. The workbench is an original AI-generated concept illustration. The lab diagram follows the supplied architecture. Planned routes illustrate intended traffic. A separate GRC entry makes the planned second iteration of Project 3 directly linkable.
+The first-person summaries are edited for length from Jim’s brief. The workbench is an original AI-generated concept illustration. The lab diagram follows the supplied architecture. Planned routes illustrate intended traffic. A separate GRC entry makes the planned second iteration of Project 3 directly linkable.
 
 Barlow, Barlow Condensed and IBM Plex Mono are bundled under the SIL Open Font License. Their notices are in assets/.

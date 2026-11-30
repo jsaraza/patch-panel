@@ -71,7 +71,7 @@ function setupProfile() {
   const github = httpsLink(profile.github);
   const resume = localAsset(profile.resume) || httpsLink(profile.resume);
   const photo = localAsset(profile.photo);
-  $("byline-name").textContent = profile.name + " / " + profile.nickname;
+  $("byline-name").textContent = profile.preferredName;
   $("pitch").textContent = profile.pitch;
   $("availability").textContent = profile.availability;
   if (github) $("header-github").href = github;
@@ -80,7 +80,7 @@ function setupProfile() {
   $("facts").innerHTML = LAB.facts.map(([value,label,symbol]) => `<div class="fact">${icon(symbol)}<strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join("");
   $("resume").innerHTML = resume ? `<a href="${esc(resume)}" class="resume">${icon("file",16)}Résumé PDF</a>` : `<span class="resume">${icon("file",16)}Résumé <small>Pending</small></span>`;
   $("about-title").textContent = profile.name;
-  $("portrait").innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(profile.name)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
+  $("portrait").innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(profile.preferredName)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
   $("about-copy").innerHTML = profile.about.map(s => `<p>${esc(s)}</p>`).join("");
   $("contact-links").innerHTML = (github ? `<a href="${esc(github)}">${icon("github",18)}github.com/jsaraza</a>` : "") + [[profile.email || "Email",emailLink(profile.email)],["LinkedIn",httpsLink(profile.linkedIn)]].map(([label,url]) => url ? `<a href="${esc(url)}">${esc(label)}</a>` : `<span>${esc(label)} <small>Placeholder</small></span>`).join("");
   $("skill-list").innerHTML = LAB.skillGroups.map(([label,values]) => `<div class="skill-row"><h3>${esc(label)}</h3><div>${values.map(s => `<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div></div>`).join("");
@@ -335,7 +335,7 @@ function showCase(p) {
   const sections = p.sections.map(([title,items]) => `<section><h2>${esc(title)}</h2>${items.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`).join("");
   article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header${p.diagram ? " case-spread" : ""}"><div class="case-copy"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</div>${casePlate(p)}</header><div class="case-body">${labEvidence(p)}${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
   if (p.id === "soc") positionNodes(article.querySelector(".static-graph"), true);
-  document.title = profile.name+" — "+p.title;
+  document.title = profile.preferredName+" — "+p.title;
   window.scrollTo(0,0);
   $("case-title").focus({preventScroll:true});
 }
