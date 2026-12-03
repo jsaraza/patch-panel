@@ -83,7 +83,15 @@ function setupProfile() {
   $("portrait").innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(profile.preferredName)}">` : `<span class="photo-slot">Profile photo placeholder</span>`;
   $("about-copy").innerHTML = profile.about.map(s => `<p>${esc(s)}</p>`).join("");
   $("contact-links").innerHTML = (github ? `<a href="${esc(github)}">${icon("github",18)}github.com/jsaraza</a>` : "") + [[profile.email || "Email",emailLink(profile.email)],["LinkedIn",httpsLink(profile.linkedIn)]].map(([label,url]) => url ? `<a href="${esc(url)}">${esc(label)}</a>` : `<span>${esc(label)} <small>Placeholder</small></span>`).join("");
-  $("skill-list").innerHTML = LAB.skillGroups.map(([label,values]) => `<div class="skill-row"><h3>${esc(label)}</h3><div>${values.map(s => `<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div></div>`).join("");
+  const usedInLab = new Set(LAB.projects.filter(p => p.status !== "Planned").flatMap(p => p.skills));
+  $("skill-list").innerHTML = LAB.skillGroups.map(group => {
+    const terms = group.skills.map(name => usedInLab.has(name)
+      ? `<a href="#skill/${encodeURIComponent(name)}">${esc(name)}</a>`
+      : `<span>${esc(name)}</span>`).join("");
+    const source = localAsset(group.source) || httpsLink(group.source);
+    const citation = source ? `<a class="skill-source" href="${esc(source)}">${esc(group.sourceLabel)}</a>` : "";
+    return `<div class="skill-row"><h3>${esc(group.title)}</h3><div><p class="skill-example">${esc(group.example)}</p><div class="skill-terms">${terms}</div>${citation}</div></div>`;
+  }).join("");
 }
 function setupProjectModels() {
   // Keep the illustrations off the initial load path and out of direct case links.
@@ -106,7 +114,7 @@ function setupProjectModels() {
 function projects(announce = false) {
   const status = $("status-filter").value;
   const matches = LAB.projects.filter(p => (!skill || p.skills.includes(skill)) &&
-    (status === "All statuses" || p.status === status));
+    (status === "current" ? p.status !== "Planned" : p.status === status));
   const rows = matches.filter(p => p.status !== "Planned");
   const planned = matches.filter(p => p.status === "Planned");
   $("active-skill").innerHTML = skill ? `<div class="filter-tag">Skill · ${esc(skill)} <a href="#projects" aria-label="Clear skill filter">Clear</a></div>` : "";
@@ -137,8 +145,8 @@ const roadStops = LAB.roadmap.map(item => {
     ? projects[0]?.status : "In progress") || "Planned";
   const title = item.title || project?.title || item.label;
   return { ...item, title, status, projects, label:item.label || project?.indexTitle || title,
-    symbol:item.symbol || item.project, summary:project?.summary };
-});
+    symbol:item.symbol || item.project, summary:item.summary || project?.summary };
+}).filter(stop => stop.status !== "Planned");
 
 function roadLink(p, text) {
   return `<a href="#project/${esc(encodeURIComponent(p.id))}">${esc(text)}</a>`;
@@ -159,7 +167,7 @@ function roadmap() {
     skin.addEventListener("load", () => { skin.dataset.ready = "true"; }, {once:true});
     document.head.append(skin);
     const script = document.createElement("script");
-    script.src = "roadmap.js?v=1";
+    script.src = "roadmap.js?v=2";
     document.head.append(script);
   }
   if (!("IntersectionObserver" in window)) { loadDiagram(); return; }
@@ -287,13 +295,14 @@ function architecture() {
 }
 function socContent() {
   const i=LAB.incident, m=LAB.measurement;
-  return `<h2>Network architecture</h2>${architecture()}
+  return `<h2>Lab network</h2><figure class="case-diagram"><figcaption>Built so far</figcaption><div class="graph built-graph">${graph(false,false)}</div></figure>
+    <details class="future-notes"><summary>Planned architecture and remaining phases</summary>${architecture()}
     <h2>Phase tracker</h2><ol class="phases">${LAB.phases.map(([n,title,s,desc])=>`<li><span class="code">${"Phase "+esc(n)}</span><div><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>${badge(s)}</li>`).join("")}</ol>
     <h2>Planned detections</h2><p>${esc(LAB.detectionPlan)}</p><div class="detection-list">${LAB.detections.map(([n,title,logic,attack])=>`<details><summary><span class="code">${esc(n)}</span>${esc(title)}</summary><p>${esc(logic)}</p><p class="mono">MITRE ATT&amp;CK · ${esc(attack)}</p></details>`).join("")}</div>
     <h2>${esc(i.title)}</h2><p>${esc(i.summary)}</p><ol>${i.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><dl class="incident-metrics">${i.metrics.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     <h2>Measuring on public data</h2><p>${esc(m.plan)}</p><table class="metrics"><caption>Planned detection evaluation</caption><thead><tr><th scope="col">Metric</th><th scope="col">Before tuning</th><th scope="col">After tuning</th></tr></thead><tbody>${m.metrics.map(([k,before,after])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(before)}</td><td>${esc(after)}</td></tr>`).join("")}</tbody></table>
     <h2>PowerShell learning track</h2><p>${esc(LAB.scriptPlan)}</p><ol>${LAB.scripts.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
-    <a class="text-link" href="#project/grc">Explore the planned GRC iteration</a>`;
+    <a class="text-link" href="#project/grc">Explore the planned GRC iteration</a></details>`;
 }
 function casePlate(project) {
   const diagram = project.diagram;
@@ -333,8 +342,13 @@ function showCase(p) {
   const article = $("case");
   article.hidden = false;
   const sections = p.sections.map(([title,items]) => `<section><h2>${esc(title)}</h2>${items.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`).join("");
-  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header${p.diagram ? " case-spread" : ""}"><div class="case-copy"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</div>${casePlate(p)}</header><div class="case-body">${labEvidence(p)}${sections}${p.id==="soc"?socContent():""}<h2>Project skills</h2><div class="chips">${p.skills.map(s=>`<a href="#skill/${encodeURIComponent(s)}">${esc(s)}</a>`).join("")}</div><div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
-  if (p.id === "soc") positionNodes(article.querySelector(".static-graph"), true);
+  const planned = p.status === "Planned";
+  const skillTags = p.skills.map(name => planned ? `<span>${esc(name)}</span>` : `<a href="#skill/${encodeURIComponent(name)}">${esc(name)}</a>`).join("");
+  article.innerHTML = `<a class="back-link" href="#projects">Project index</a><header class="case-header${p.diagram ? " case-spread" : ""}"><div class="case-copy"><div class="case-meta">${plate}<span class="code">${esc(p.code)}</span>${badge(p.status)}${p.note ? noteText(p.note) : ""}</div><h1 tabindex="-1" id="case-title">${esc(p.title)}</h1><p class="case-intro">${esc(p.summary)}</p>${repo ? `<a class="button primary" href="${esc(repo)}">${icon("github",16)}GitHub repository</a>` : ""}</div>${casePlate(p)}</header><div class="case-body">${labEvidence(p)}${sections}<h2>${planned ? "Planned tools and skills" : "Skills used"}</h2><div class="chips">${skillTags}</div>${p.id==="soc"?socContent():""}<div class="case-end"><a href="${returnLink ? esc(returnLink.hash) : "#projects"}">Return to ${returnLink?.label || "project index"}</a></div></div>`;
+  if (p.id === "soc") {
+    positionNodes(article.querySelector(".built-graph"), false);
+    positionNodes(article.querySelector(".static-graph"), true);
+  }
   document.title = profile.preferredName+" — "+p.title;
   window.scrollTo(0,0);
   $("case-title").focus({preventScroll:true});
@@ -459,7 +473,7 @@ function routePage(initial = false) {
     if(initial || wasCase) align("lab-map");
   } else if(page==="skill") {
     try { skill=decodeURIComponent(key || ""); } catch { skill=""; }
-    if (!((wasCase || wasOpening) && returnLink?.hash === location.hash)) $("status-filter").value="All statuses";
+    if (!((wasCase || wasOpening) && returnLink?.hash === location.hash)) $("status-filter").value="current";
     projects();
     align("projects",true);
   } else {
@@ -501,14 +515,14 @@ document.addEventListener("click", e => {
     history.replaceState(null,"",plan?"#plan":"#built");
     drawMap();$("node-"+prev)?.focus({preventScroll:true});
   } else if(btn?.dataset.action==="reset") {
-    skill="";$("status-filter").value="All statuses";setView("projects");
+    skill="";$("status-filter").value="current";setView("projects");
   }
   const a=e.target.closest('a[href^="#"]');
   if(!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   if(a.hash.startsWith("#project/") && $("case").hidden) {
     indexRequest = a.classList.contains("project-row") ? a.hash : "";
     if (a.closest(".inspector")) returnLink={hash:"#node/"+machine,nodeId:"node-"+machine,label:"lab map"};
-    else if (a.closest(".journey")) returnLink={hash:"#signal-path",selector:".journey-notes .text-link",label:"the log cutaway"};
+    else if (a.closest(".journey")) returnLink={hash:"#signal-path",selector:".journey-notes .text-link",label:"the access check"};
     else if (a.closest(".slip-printer")) returnLink={hash:"#roadmap",selector:".change-slip",label:"roadmap"};
     else if (a.closest("#roadmap")) {
       const selector = a.closest("#road-note") ? "#road-note" : "#road-list";
@@ -528,5 +542,5 @@ setupProjectModels();
 projects();
 $("legend").innerHTML=statuses.map(badge).join("");
 drawMap();
-setupLogJourney();
+setupAccessJourney();
 routePage(true);

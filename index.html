@@ -22,18 +22,18 @@
   <link rel="icon" href="assets/patch.svg" type="image/svg+xml">
   <link rel="preload" href="assets/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="styles.css?v=6">
-  <script src="data.js?v=7" defer></script>
-  <script src="cutaway.js" defer></script>
-  <script src="script.js?v=7" defer></script>
-  <script src="workbench.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=7">
+  <script src="data.js?v=8" defer></script>
+  <script src="cutaway.js?v=2" defer></script>
+  <script src="script.js?v=8" defer></script>
+  <script src="workbench.js?v=3" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to content</a>
   <header class="mast"><div class="wrap mast-inner">
     <a class="brand" href="#top" aria-label="Patch Panel home"><img src="assets/patch.svg" alt="" width="34" height="34">PATCH PANEL</a>
     <nav aria-label="Main navigation" id="main-nav">
-      <a href="#projects">Projects</a><a href="#lab-map">Lab map</a><a href="#roadmap">Roadmap</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#lab-map">Lab map</a><a href="#roadmap">Roadmap</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
     <a id="header-github" class="github" aria-label="GitHub"></a>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
@@ -80,7 +80,7 @@
       <div class="facts-band"><div class="wrap facts" id="facts" aria-label="Lab facts"></div></div>
       <section class="wrap section" id="projects" aria-labelledby="projects-heading">
         <div class="section-head"><div><p class="kicker"><i></i>Field notes</p><h2 id="projects-heading">Project index</h2></div>
-          <label class="select-label">Status <select id="status-filter"><option>All statuses</option><option>Done</option><option>In progress</option><option>Planned</option></select></label>
+          <label class="select-label">Status <select id="status-filter"><option value="current">Hands-on projects</option><option>Done</option><option>In progress</option><option>Planned</option></select></label>
         </div>
         <div id="active-skill"></div>
         <div class="project-list" id="project-list" role="group" aria-label="Hands-on projects"></div>
@@ -89,6 +89,10 @@
           <ul id="next-list"></ul>
         </details>
         <p id="no-projects" hidden>No projects match these filters. <button type="button" data-action="reset">Clear filters</button></p>
+      </section>
+      <section class="wrap section skill-section" id="skills" aria-labelledby="skills-heading">
+        <div class="section-head"><div><p class="kicker"><i></i>Hands-on experience</p><h2 id="skills-heading">Skills index</h2></div></div>
+        <div class="skill-list" id="skill-list"></div>
       </section>
       <section class="wrap explorer section" id="lab-map" aria-labelledby="map-heading">
         <div class="section-head"><div><p class="kicker"><i></i>Lab architecture</p><h2 id="map-heading">Network explorer</h2></div>
@@ -104,23 +108,23 @@
       <section class="journey" id="signal-path" aria-labelledby="journey-title" hidden>
         <div class="wrap journey-panel">
           <div class="drawing-bay">
-            <div class="engraving"><span>Virtual lab cutaway</span><span id="journey-port"></span></div>
+            <div class="engraving"><span>Drive access cutaway</span><span id="journey-port"></span></div>
             <canvas id="cutaway-drawing" width="620" height="430" aria-hidden="true"></canvas>
             <p class="model-key" id="model-caption"></p>
           </div>
           <div class="journey-notes">
-            <p class="kicker"><i></i>Mini-SOC · planned route</p>
-            <h2 id="journey-title">Follow a Windows log<span>.</span></h2>
-            <p class="journey-instruction"><span class="scroll-hint">Scroll or </span><span class="choose-hint">select a stop</span> to trace its path.</p>
-            <div class="journey-stops" role="group" aria-label="Stops along the planned route" id="journey-stops"></div>
+            <p class="kicker"><i></i>Active Directory · support ticket</p>
+            <h2 id="journey-title">Who can open SalesShare<span>?</span></h2>
+            <p class="journey-instruction"><span class="scroll-hint">Scroll or </span><span class="choose-hint">select a stop</span> to follow the access check.</p>
+            <div class="journey-stops" role="group" aria-label="Drive access checks" id="journey-stops"></div>
             <p id="journey-mobile-note"></p>
-            <a href="#project/soc" class="text-link">Read Mini-SOC notes</a>
+            <a href="#project/ad" class="text-link">Read the help desk case</a>
           </div>
         </div>
       </section>
       <section class="road-band" aria-labelledby="road-title"><div class="wrap section" id="roadmap">
         <div class="section-head road-head">
-          <h2 id="road-title">Roadmap</h2>
+          <h2 id="road-title">Lab milestones</h2>
           <div class="segmented road-switch" role="group" aria-label="Roadmap view" id="road-switch" hidden>
             <button type="button" id="road-show-map" aria-controls="road-diagram" aria-pressed="true">Diagram</button>
             <button type="button" id="road-show-list" aria-controls="road-log" aria-pressed="false">List</button>
@@ -155,10 +159,6 @@
       <section class="wrap section about-layout" id="about">
         <div><p class="kicker"><i></i>About</p><h2 id="about-title"></h2><div id="portrait"></div></div>
         <div class="about-copy" id="about-copy"></div>
-      </section>
-      <section class="wrap section skill-section" aria-labelledby="skills-heading">
-        <div class="section-head"><div><p class="kicker"><i></i>Project cross-reference</p><h2 id="skills-heading">Skills index</h2></div></div>
-        <div class="skill-list" id="skill-list"></div>
       </section>
     </div>
     <article hidden class="case wrap" id="case"></article>

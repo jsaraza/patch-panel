@@ -76,9 +76,10 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
         const files = new Set();
         assert.deepEqual(await page.locator(".project-row").evaluateAll(items => items.map(el => el.hash)), ["#project/ad","#project/tickets","#project/soc"]);
         assert.equal(await page.locator("#next-up").evaluate(el => el.open), false);
-        assert.equal(await page.locator(".next-link").count(), 7);
+        assert.equal(await page.locator("#next-up").isHidden(), true);
+        assert.equal(await page.locator(".next-link").count(), 0);
         for (const selector of [".project-row", ".next-link"]) {
-          if (selector === ".next-link") await page.locator("#next-up summary").press("Enter");
+          if (selector === ".next-link") await page.locator("#status-filter").selectOption("Planned");
           const links = await page.locator(selector).evaluateAll(items => items.map(el => el.hash));
           for (const hash of links) {
             const entry = page.locator(`${selector}[href="${hash}"]`);
@@ -93,6 +94,10 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
               await image.evaluate(el => el.decode());
             }
             if (hash === "#project/soc") {
+              assert.equal(await page.locator(".built-graph .node-slot").count(), 3);
+              assert.equal(await page.locator(".future-notes").evaluate(el => el.open), false);
+              assert.equal(await page.locator(".chips").getByText("Splunk / SPL").count(), 0);
+              await page.locator(".future-notes > summary").press("Enter");
               assert.deepEqual(await page.locator(".phases .code").allTextContents(),
                 ["0","1","2","3","4","5","5b","5c","6","7"].map(n => "Phase " + n));
               assert.equal(await page.locator(".static-graph .node-slot").count(), 5);
@@ -134,6 +139,28 @@ test("portfolio works under the deployed policy on desktop and phone", async () 
         assert.deepEqual(unexpected, []);
       } finally { await context.close(); }
     }
+  } finally { await browser.close(); }
+});
+
+test("the skills index links only to demonstrated lab work", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.PATCH_PANEL_CHROMIUM_PATH });
+  try {
+    const { context, page } = await fixture(browser, { viewport: { width: 390, height: 844 }, reducedMotion:"reduce" });
+    try {
+      const index = page.locator("#skills");
+      assert.match(await index.innerText(), /Wireshark/);
+      assert.match(await index.innerText(), /Spring Boot/);
+      assert.doesNotMatch(await index.innerText(), /Splunk|AWS|CloudTrail|LimaCharlie|ESP32|Proxmox|PowerShell/);
+      assert.equal(await index.getByRole("link", {name:"Wireshark"}).count(), 0);
+      assert.equal(await index.locator(".skill-source").count(), 5);
+      for (const name of await index.locator(".skill-terms a").allTextContents()) {
+        await index.getByRole("link", {name, exact:true}).click();
+        await page.waitForFunction(label => document.getElementById("active-skill").textContent.includes(label), name);
+        assert.ok(await page.locator(".project-row").count() > 0, name);
+        assert.equal(await page.locator("#next-up").isHidden(), true);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    } finally { await context.close(); }
   } finally { await browser.close(); }
 });
 
@@ -187,7 +214,7 @@ test("browser enforces resource and referrer policies and validates editable lin
   } finally { await browser.close(); }
 });
 
-test("roadmap views share ten milestones and preserve navigation at desktop and phone widths", async () => {
+test("roadmap views share current milestones and preserve navigation at desktop and phone widths", async () => {
   const browser = await chromium.launch({ executablePath: process.env.PATCH_PANEL_CHROMIUM_PATH });
   try {
     for (const width of [1280, 390, 320]) {
@@ -199,10 +226,10 @@ test("roadmap views share ten milestones and preserve navigation at desktop and 
         await page.locator("#roadmap").scrollIntoViewIfNeeded();
         const stops = page.locator(".route-stop");
         await stops.first().waitFor();
-        assert.equal(await stops.count(), 10);
-        assert.equal(await page.locator("#road-list li").count(), 10);
+        assert.equal(await stops.count(), 4);
+        assert.equal(await page.locator("#road-list li").count(), 4);
         const statuses = await page.locator("#road-list li > .badge").allTextContents();
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 4; i++) {
           await stops.nth(i).press("Enter");
           assert.equal(await stops.nth(i).getAttribute("aria-pressed"), "true");
           assert.equal(await page.locator("#road-note .badge").textContent(), statuses[i]);
@@ -216,10 +243,10 @@ test("roadmap views share ten milestones and preserve navigation at desktop and 
           assert.ok(box.x >= board.x - 1 && box.x + box.width <= board.x + board.width + 1);
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await stops.nth(6).press("Enter");
-        const hardware = page.locator('#road-note a[href="#project/pi"]');
-        await hardware.press("Enter");
-        await page.getByRole("heading", {name:"Raspberry Pi projects", exact:true}).waitFor();
+        assert.ok(!statuses.includes("Planned"));
+        await stops.nth(0).press("Enter");
+        await page.locator('#road-note a[href="#project/ad"]').press("Enter");
+        await page.getByRole("heading", {name:"Active Directory Help Desk Lab", exact:true}).waitFor();
         await page.locator(".case-end a").press("Enter");
         await page.waitForFunction(() => document.activeElement.closest("#road-note") !== null);
         await page.locator("#road-show-list").press("Space");
@@ -253,8 +280,8 @@ test("the list and its project links work if a diagram asset is unavailable", as
         await failed;
         assert.ok(await page.locator("#road-log").isVisible());
         assert.ok(await page.locator("#road-switch").isHidden());
-        await page.locator('#road-list a[href="#project/grc"]').press("Enter");
-        await page.getByRole("heading", {name:"GRC iteration", exact:true}).waitFor();
+        await page.locator('#road-list a[href="#project/tickets"]').press("Enter");
+        await page.getByRole("heading", {name:"IT Support Ticket Portfolio", exact:true}).waitFor();
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }

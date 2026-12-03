@@ -126,8 +126,8 @@ a.node:hover{border-color:var(--rust);box-shadow:3px 3px var(--chosen-shadow)}
 .text-link,.map-foot>a{font:500 .86rem/1.4 var(--mono);text-decoration-thickness:1px}
 .traces{padding-top:.6rem;border-top:1px dashed var(--rule)}
 .trace-buttons{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}
-.traces button,.chips a,.skill-row a,.filter-tag a{font:500 .85rem/1.3 var(--mono);padding:.45rem .6rem;border:1px solid var(--rule);background:var(--card);border-radius:2px;text-decoration:none}
-.traces button[aria-pressed=true],.chips a:hover,.skill-row a:hover{background:var(--ink);color:var(--on-ink)}
+.traces button,.chips a,.skill-terms a,.filter-tag a{font:500 .85rem/1.3 var(--mono);padding:.45rem .6rem;border:1px solid var(--rule);background:var(--card);border-radius:2px;text-decoration:none}
+.traces button[aria-pressed=true],.chips a:hover,.skill-terms a:hover{background:var(--ink);color:var(--on-ink)}
 .traces p{font:500 .85rem/1.5 var(--mono);padding-top:.25rem}
 .map-foot,.legend{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
 .map-foot{justify-content:space-between;margin-top:.95rem}
@@ -190,7 +190,14 @@ select{border:1px solid var(--rule);border-radius:3px;background:var(--card);pad
 .photo-slot{display:inline-block;padding:.45rem .6rem;border:1px dashed var(--rule);font-size:.75rem;margin-top:1rem}
 #portrait img{margin-top:1rem;max-width:min(100%,240px);height:auto}
 .skill-row{display:grid;grid-template-columns:1fr 2fr;align-items:baseline;gap:4vw;border-top:1px solid var(--rule);padding:1rem 0}
-.skill-row>div,.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.skill-source{display:inline-block;margin-top:.8rem;font-size:.93rem;text-underline-offset:.2em}
+.skill-example{max-width:62ch;margin-bottom:.8rem}
+.skill-terms,.chips{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.skill-terms>span,.chips>span{font:400 .875rem/1.4 var(--mono);color:var(--muted);padding:.35rem .15rem}
+.skill-terms>span+span::before,.chips>span+span::before{content:"·";margin-right:.6rem}
+.future-notes{border-block:1px solid var(--rule);margin:1.5rem 0;padding-block:1rem}
+.future-notes>summary{cursor:pointer;font-weight:600}
+
 footer{background:var(--foot);border-top:1px solid var(--rule)}
 .contact{align-items:center;padding-block:3rem}
 #contact-links{display:flex;flex-wrap:wrap;gap:1rem 1.7rem}

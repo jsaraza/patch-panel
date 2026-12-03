@@ -1,10 +1,9 @@
-function setupLogJourney() {
+function setupAccessJourney() {
   const section = document.getElementById("signal-path");
   const panel = section.querySelector(".journey-panel");
   const canvas = document.getElementById("cutaway-drawing");
   const ctx = canvas.getContext("2d");
-  const journey = LAB.logJourney;
-  const route = LAB.routes.find(item => item.id === journey.route);
+  const journey = LAB.accessJourney;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const printer = document.getElementById("slip-printer");
   const stops = document.getElementById("journey-stops");
@@ -18,7 +17,7 @@ function setupLogJourney() {
   let nearSlip = true;
   let colors = {};
 
-  document.getElementById("journey-port").textContent = route.port;
+  document.getElementById("journey-port").textContent = journey.share;
   const buttons = journey.stops.map((stop, index) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -215,7 +214,7 @@ function setupLogJourney() {
     const index=Math.round(t*(buttons.length-1));
     if(index!==active) {
       buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
-      caption.textContent=journey.stops[index].label+" · "+route.port;
+      caption.textContent=journey.stops[index].label+" · "+journey.share;
       document.getElementById("journey-mobile-note").textContent=journey.stops[index].note;
       active=index;
     }

@@ -7,7 +7,6 @@
   const link = document.getElementById("crt-link");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stations = LAB.workbench.channels;
-  const windows = LAB.routes.find(item => item.id === "windows");
   let station = 0;
   let sweep;
 
@@ -36,17 +35,15 @@
       <g class="crt-repair"><rect x="4" y="87" width="137" height="25" rx="2"/>
         <text x="9" y="105" class="crt-address" fill="#23251c">${esc(correct)}</text></g>`;
   }
-  function plannedLogs() {
-    return `<text x="5" y="15" class="crt-heading">Planned logs</text>
-      <g class="phosphor-lines">
-        <path d="M9 31h24v16H9z M20 47v5m-8 1h17 M115 62l16-7 16 7-16 7z M115 62v17l16 8 16-8V62 M131 69v18"/>
-        <path class="crt-write" pathLength="1" d="M35 40h37v30h40"/>
-      </g>
-      <text x="5" y="68" class="crt-tag">WINDOWS</text>
-      <text x="109" y="100" class="crt-tag">SPLUNK</text>
-      <text x="5" y="118" class="crt-heading">${esc(windows.port)}</text>`;
+  function lockoutChange() {
+    return `<text x="5" y="15" class="crt-heading">CR-001</text>
+      <text x="5" y="43" class="crt-tag">LOCKOUT THRESHOLD</text>
+      <text x="7" y="82" class="crt-address">3</text>
+      <path class="crt-write" pathLength="1" d="M34 74h39m-9-7 9 7-9 7"/>
+      <text x="86" y="82" class="crt-address">10</text>
+      <text x="5" y="111" class="crt-tag">FAILED ATTEMPTS</text>`;
   }
-  const views = {network:schematic, dns:dnsRepair, logs:plannedLogs};
+  const views = {network:schematic, dns:dnsRepair, lockout:lockoutChange};
   function scan() {
     if (reduced.matches || typeof screen.animate !== "function") return;
     sweep?.cancel();

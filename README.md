@@ -14,17 +14,17 @@ Open data.js. In LAB.projects, find the project by id and edit status to **Done*
 
 LAB.phases stores individual Mini-SOC phase states. Machines tied to a phase inherit its badge. LAB.machines, LAB.architecture and LAB.routes describe the physical topology and its intended flows. The built/target diagrams depict the current topology in this release. When equipment is connected, revise the relevant records and diagram positions to match the new wiring.
 
-The workbench CRT cycles between the lab map, the DNS repair and the planned Windows log route. Its dial and links use LAB.workbench. Route markers use the from and to machine IDs in LAB.routes.
+The workbench CRT cycles between the lab map, the DNS repair and the documented lockout policy change. Its dial and links use LAB.workbench. Route markers use the from and to machine IDs in LAB.routes.
 
-The project index shows completed and in-progress work first. Planned entries share one Next up list. Updating a status in data.js moves the entry automatically. Edit indexSummary to describe concrete work. Project evidence uses local, losslessly cropped screenshots with links to the original capture or change record. The contact section and résumé link read LAB.profile. The social preview image and its metadata are served from the site itself.
+The project index shows completed and in-progress work first. Select Planned in the status filter to open the archived project plans. Only completed and in-progress projects contribute links to the skills index. Edit LAB.skillGroups for the résumé skills and examples, and each project’s skills for techniques already demonstrated. Updating a status in data.js moves the entry automatically. Edit indexSummary to describe concrete work. Project evidence uses local, losslessly cropped screenshots with links to the original capture or change record. The contact section and résumé link read LAB.profile. The social preview image and its metadata are served from the site itself.
 
 Selecting a project from a shelf feeds a full-screen punch card through the reader. Each column on the card encodes one UTF-8 byte of the project's title. The code, status and title come from the same project record. Escape skips the motion. Reduced motion and direct links open the notes immediately.
 
 Each case opens with its own diagram. Edit its title, labels and description in the project’s diagram entry in data.js. Label coordinates use the 480 × 240 view box of the matching assets/case-<id>.svg drawing. Mini-SOC uses the existing network architecture instead.
 
-The Roadmap switches between a circuit diagram and an ordered list. Both use LAB.roadmap in file order. Linked milestones inherit their project status, and label sets the short name on a socket. The diagram loads near the section and remembers the visitor’s view when browser storage is available.
+The Roadmap switches between a circuit diagram and an ordered list. Both show completed and in-progress entries from LAB.roadmap in file order. Linked milestones inherit their project status, and label sets the short name on a socket. The diagram loads near the section and remembers the visitor’s view when browser storage is available.
 
-LAB.logJourney holds the notes for the three stops in the scroll-driven cutaway. The illustration represents the planned Windows log route. Select a stop for manual control. With reduced motion enabled the trays stay in a fixed exploded view.
+LAB.accessJourney holds the three checks in the SalesShare cutaway, from Group Policy to permission testing. Select a stop for manual control. With reduced motion enabled the trays stay in a fixed exploded view.
 
 LAB.profile holds the photo path, résumé PDF path, LinkedIn URL and email. Empty values show labelled placeholders. Use relative asset paths for files. Edit LAB.measurement and LAB.incident only when results have been measured.
 

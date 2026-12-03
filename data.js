@@ -2,15 +2,14 @@
 const LAB = {
   profile: {
     name: "Jaime Saraza", preferredName: "Jim Saraza",
-    pitch: "I built an Active Directory lab and documented 10 help desk tickets. Now I’m turning it into a security operations centre.",
+    pitch: "I built a Windows domain, documented 10 help desk tickets and provisioned a new hire in Microsoft 365. In my security lab, I installed a pfSense gateway for that network.",
     availability: "Looking for an 8-month IT or security co-op starting January 2027.",
     github: "https://github.com/jsaraza", resume: "assets/jaime-saraza-resume.pdf",
     linkedIn: "https://www.linkedin.com/in/jaime-saraza000/", email: "jms40@sfu.ca", photo: "",
     about: [
-      "I go by Jim. I’m a Computing Science BSc student at Simon Fraser University, close to graduating and currently working in commission sales and part-time café work.",
-      "I’m moving from IT help desk work toward a Tier 1 SOC role, with a longer-term interest in GRC and managed IT services.",
-      "In October 2026, I placed in the Top 50 at my first CTF, the virtual SANS Cyber Quest blue-team competition, and was invited to its awards reception, with digital forensics and incident response my favourite part of the competition.",
-      "I’m studying for CompTIA Security+, targeting early 2027."
+      "I go by Jim. I study Computing Science at Simon Fraser University and work in commission sales and part-time café service.",
+      "At my first blue-team CTF, SANS × RBC Cyber Quest, I followed TCP and UDP streams in Wireshark and exported files from packet captures. I placed in the Top 50 and was invited to the awards reception.",
+      "For a client’s Java and Spring Boot application, I built the database schema, helped implement REST endpoints and wrote unit tests."
     ]
   },
   facts: [
@@ -46,13 +45,13 @@ const LAB = {
           "Default NAT had given both machines 10.0.2.15 in separate networks. I moved them onto the same internal network and fixed an APIPA addressing issue.",
           "The client still couldn’t join the domain. Its DNS address was 198.168.10.10. Correcting the first octet to point at 192.168.10.10 fixed the domain join."]],
         ["Accounts and everyday support", [
-          "I built Departments with IT, HR and Sales OUs, plus Workstations and Disabled Users. I created six users and three security groups.",
+          "I built Departments with IT, HR and Sales OUs, plus Workstations and Disabled Users. The directory contains seven user accounts across six OUs and three security groups.",
           "My 10 documented tickets cover password resets, lockouts, suspension and reinstatement, termination, a department transfer, onboarding and a verification sweep."]],
         ["File access and policy", [
           "I restricted SalesShare with SMB share and NTFS permissions and diagnosed System error 53 versus error 5.",
           "I scoped a Group Policy drive mapping to the Sales OU and used gpresult to diagnose a malformed UNC path. The repository includes the README, ticket log, architecture diagram and skills checklist."]]
       ],
-      skills: ["Active Directory","DNS","DHCP concepts","Group Policy","NTFS permissions","SMB","VirtualBox","Ticket documentation","Troubleshooting"]
+      skills: ["Windows Server 2022","Windows 10","Active Directory","ADUC","Group Policy","GPMC","DNS","Static IPv4 addressing","SMB","NTFS permissions","Security groups","Onboarding and offboarding","gpresult","VirtualBox","Ticket documentation"]
     },
     {
       id: "tickets", code: "P02", title: "IT Support Ticket Portfolio", status: "In progress", note: "Partly complete · paused",
@@ -60,9 +59,9 @@ const LAB = {
       repo: "https://github.com/jsaraza/it-support-ticket-portfolio",
       diagram: {
         title: "From ticket to handoff",
-        scope: "Planned workflow",
+        scope: "Documented workflow",
         labels: [[72, 190, "Ticket intake"], [228, 190, "Priority & SLA"], [398, 190, "Escalation"]],
-        description: "I documented P1–P4 service levels and an escalation matrix. Two triage decision trees are part of the planned scope."
+        description: "I defined P1–P4 service levels and mapped nine issue types to escalation paths across Tiers 1–3."
       },
       indexSummary: "Raised the domain lockout threshold from 3 to 10 under CR-001.",
       evidence: [
@@ -74,11 +73,14 @@ const LAB = {
           source: "https://github.com/jsaraza/it-support-ticket-portfolio/blob/3c94f21e019517fb3bbc25fe5f6692a5da90b0d6/screenshots/a2/cr-001-after-net-accounts.png", sourceLabel: "Original screenshot" }
       ],
       summary: "I audited the lab assets, defined support priorities and changed the domain lockout threshold through a documented change request.",
-      sections: [["Scope and pause", [
-        "I paused this project partway to start the security projects sooner.",
-        "The planned lab upgrades include an asset register, a change request template, a DHCP scope, Windows Server Backup, AD PowerShell work and a Microsoft 365 / Entra trial tenant.",
-        "I defined P1–P4 service levels and an escalation matrix. The full plan covers 12 tickets across lab work, Microsoft 365 and clearly labelled scenarios."]]],
-      skills: ["ITSM","SLAs","Escalation","Change management","Microsoft 365 / Entra ID","PowerShell"]
+      sections: [
+        ["New-hire support", ["I used gpresult to see why a new hire’s drive mapping was missing. I moved the account into the Sales OU, corrected group membership and verified write access after a fresh sign-in.",
+          "I provisioned a cloud-only new hire in Microsoft 365 and Entra ID, assigned a licence, set up MFA and checked mailbox and SharePoint access."]],
+        ["Asset audit and change control", ["I audited three assets and recorded three risks, including an unpatched domain controller.",
+          "Under CR-001 I raised the lockout threshold from three attempts to ten. Four failed attempts left the test account unlocked."]],
+        ["Triage and escalation", ["I defined P1–P4 SLA targets and an escalation matrix for nine issue types across Tiers 1–3. I paused the portfolio partway through to work on the security lab."]]
+      ],
+      skills: ["Group Policy","gpresult","Microsoft 365","Entra ID","MFA","Onboarding and offboarding","Account lockout policy","Asset management","Change management","Service levels","Escalation"]
     },
     {
       id: "soc", code: "P03a", title: "Mini-SOC Home Lab", status: "In progress", note: "Main current project",
@@ -90,9 +92,9 @@ const LAB = {
           caption: "The pfSense console confirms the lab LAN address was set to 192.168.10.1/24.",
           source: "https://github.com/jsaraza/mini-soc-home-lab/blob/4476268b96f0bf656f2d8980ca4caca13e909c2e/docs/change-requests/CR-003-pfsense-gateway.md", sourceLabel: "Gateway change request" }
       ],
-      summary: "I installed pfSense as the gateway for my Active Directory lab and verified internet access and DNS from the client. I will then collect logs, write detections, measure them on public data and investigate a simulated incident on my own machines.",
+      summary: "I installed pfSense as the gateway for my Active Directory lab and verified internet access and DNS from the client.",
       sections: [],
-      skills: ["Splunk / SPL","SIEM","Sysmon","Windows event logs","pfSense","Firewall rules","EDR / LimaCharlie","MITRE ATT&CK","Detection engineering","Incident response","PowerShell","Ubuntu Server / ufw","Change management"]
+      skills: ["pfSense","DNS","VirtualBox","Change management"]
     },
     {
       id: "grc", code: "P03b", title: "GRC iteration", status: "Planned",
@@ -220,7 +222,7 @@ const LAB = {
     channels: [
       { id:"network", title:"Lab map", href:"#lab-map", link:"Open lab map" },
       { id:"dns", title:"DNS repair", href:"#project/ad", link:"Read the DNS repair" },
-      { id:"logs", title:"Planned Windows logs", href:"#route/windows", link:"Trace planned logs" }
+      { id:"lockout", title:"Account lockout policy", href:"#project/tickets", link:"Read the lockout change" }
     ]
   },
   routes: [
@@ -228,12 +230,12 @@ const LAB = {
     {id:"firewall", label:"Firewall logs", source:"pfSense", from:["gateway"], target:"Splunk VM", port:"UDP 5514", to:"splunk"},
     {id:"endpoint", label:"EDR telemetry", source:"AD-DC01 / AD-CL01", from:["dc","client"], target:"LimaCharlie", port:"HTTPS 443", to:"edr"}
   ],
-  logJourney: {
-    route: "windows",
+  accessJourney: {
+    share: "SalesShare",
     stops: [
-      {label:"Windows endpoints", plate:"WINDOWS", note:"Sysmon and Windows event logs will capture activity on AD-DC01 and AD-CL01. Each machine’s forwarder will send those events to Splunk."},
-      {label:"pfSense gateway", plate:"pfSense", note:"The gateway is installed. I still need to finish the firewall rules that will allow the log traffic and block other connections."},
-      {label:"Splunk Enterprise", plate:"SPLUNK", note:"On the desktop, the Ubuntu VM will receive the events. I’ll search the wineventlog and sysmon indexes when investigating an alert."}
+      {label:"The drive mapping", plate:"GPO", note:"The Sales drive was missing. I used gpresult to inspect the applied policy and traced the failure to a malformed UNC path."},
+      {label:"The permissions", plate:"ACCESS", note:"I scoped the drive mapping to the Sales OU and restricted the folder with both share and NTFS permissions."},
+      {label:"The access test", plate:"SMB", note:"I tested the share with different accounts. A Sales member could write files. A non-member was refused access, and a disabled account could no longer sign in."}
     ],
     changeRequestPhase: "1"
   },
@@ -275,19 +277,26 @@ const LAB = {
   scripts:["Connectivity check","Audit-policy check","Failed-logon extractor","Safe test-event generator","Incident timeline builder","AD access review","Group Policy drift check"],
   roadmap:[
     {project:"ad",label:"AD lab"},{project:"tickets",label:"Tickets",detail:"Partly complete · paused"},
-    {title:"SANS Cyber Quest CTF",label:"Cyber Quest",symbol:"flag",status:"Done",detail:"Top 50 · October 2026"},
+    {title:"SANS × RBC Cyber Quest CTF",label:"Cyber Quest",symbol:"flag",status:"Done",detail:"Top 50 · October 2026",summary:"I followed TCP and UDP streams in Wireshark, recovered transferred files and decoded layered encodings in CyberChef."},
     {project:"soc",label:"Mini-SOC"},{project:"grc",label:"GRC review",detail:"Next iteration"},
-    {title:"CompTIA Security+",label:"Security+",symbol:"study",status:"In progress",detail:"Studying · early 2027 target"},
     {title:"Arduino, ESP32 & Raspberry Pi add-ons",label:"Lab add-ons",symbol:"hardware",projects:["hardware","pi"]},
     {project:"lambda",label:"Lambda"},{project:"cloudtrail",label:"CloudTrail"},{project:"server",label:"Home server",detail:"Proxmox, Kali Linux and malware analysis sandbox"}
   ],
-  skillGroups:[
-    ["Windows & AD",["Active Directory","DNS","Group Policy","NTFS permissions","SMB"]],
-    ["Networking",["pfSense","Firewall rules","Port mirroring","Network monitoring"]],
-    ["SIEM & detection",["Splunk / SPL","Sysmon","EDR / LimaCharlie","MITRE ATT&CK","Incident response"]],
-    ["Scripting",["PowerShell","Python","Automation"]],
-    ["Cloud",["Microsoft 365 / Entra ID","AWS Lambda","CloudTrail","IAM"]],
-    ["GRC & process",["CIS Controls","Risk management","Change management","Access review"]],
-    ["Hardware",["Arduino / C++","ESP32","Raspberry Pi","Sensors","Proxmox"]]
+  skillGroups: [
+    {title:"Windows & identity", sourceLabel:"Read the Microsoft 365 onboarding ticket", source:"https://github.com/jsaraza/it-support-ticket-portfolio/blob/3c94f21e019517fb3bbc25fe5f6692a5da90b0d6/docs/tickets/TICKET-009-m365-new-starter.md",
+      skills:["Windows Server 2022","Windows 10","Active Directory","ADUC","Group Policy","GPMC","Microsoft 365","Entra ID","MFA"],
+      example:"I joined a Windows 10 client to my domain and provisioned a Microsoft 365 account with a licence, mailbox, SharePoint access and MFA."},
+    {title:"Networking & support tools", sourceLabel:"Read the AD troubleshooting notes", source:"https://github.com/jsaraza/ad-help-desk-labs/blob/5afc690dd8355eee9d4e05ee28fcc5fbfacc4559/README.md",
+      skills:["TCP/IP","IPv4 subnetting","Static IPv4 addressing","DNS","SMB","pfSense","VirtualBox","ipconfig","ping","nslookup","gpresult","gpupdate","net use / net view / net share"],
+      example:"A mistyped DNS address kept my client from joining the domain. I corrected it, then used gpresult to track down a separate drive-mapping fault."},
+    {title:"Access & service desk", sourceLabel:"Read the asset register", source:"https://github.com/jsaraza/it-support-ticket-portfolio/blob/3c94f21e019517fb3bbc25fe5f6692a5da90b0d6/docs/asset-register.md",
+      skills:["NTFS permissions","Security groups","Account lockout policy","Least privilege","Onboarding and offboarding","Ticket documentation","Incident triage","Escalation","Service levels","Asset management","Change management"],
+      example:"I tested SalesShare with member and non-member accounts. In a separate audit I recorded three risks across three assets, including an unpatched domain controller."},
+    {title:"Security & forensics", sourceLabel:"Cyber Quest in my résumé", source:"assets/jaime-saraza-resume.pdf",
+      skills:["Wireshark","tshark","CyberChef","binwalk","ExifTool","hashcat"],
+      example:"At Cyber Quest I followed TCP and UDP streams, exported files from packet captures and used CyberChef to decode layered encodings."},
+    {title:"Software development", sourceLabel:"See the Java networking coursework", source:"https://github.com/jsaraza/CMPT371JaimeSarazaA3/tree/1bc0b2762b78e27b9ed4975c5ba95a5acd15d156",
+      skills:["Java","Spring Boot","REST APIs","Unit testing","Python","C/C++","JavaScript","Git","GitHub"],
+      example:"My networking coursework includes TCP and UDP clients and servers written in Java. For a client’s Spring Boot app, I worked on the database schema, REST endpoints and unit tests."}
   ]
 };

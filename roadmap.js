@@ -42,7 +42,7 @@ function setupRoadDiagram() {
 
   // All wires use the same coordinates as the HTML buttons. Edge turns pass outside the labels.
   function layTracks() {
-    const cols = narrow.matches ? 3 : 5;
+    const cols = Math.min(buttons.length, narrow.matches ? 2 : 5);
     const rows = Math.ceil(buttons.length / cols);
     const width = 100 * cols;
     field.style.setProperty("--route-cols", cols);
